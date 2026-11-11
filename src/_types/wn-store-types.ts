@@ -58,6 +58,13 @@ export type WnExecOptions = {
    * 本次请求默认关闭日志
    */
   logOff?: boolean;
+
+  /**
+   * 服务器返回 401（会话过期/无会话）时回调。
+   * 通常用于清空本地票据（如 `this._ticket = undefined`），
+   * 以便后续请求走重新登录流程
+   */
+  clearTicket?: () => void;
 };
 
 export type WnLoadOptions = {

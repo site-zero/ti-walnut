@@ -1231,6 +1231,11 @@ export class WalnutServer {
     // 准备请求细节
     let init = this.getRequestInit(options.signal);
 
+    // 401（会话过期/无会话）时清空本地票据，等待重新登录
+    options.clearTicket = () => {
+      this._ticket = undefined;
+    };
+
     // 执行
     let reo = await wnRunCommand(url, init, cmdText, options);
     if (debug) console.log("exec>:", reo);

@@ -50,7 +50,9 @@ export async function wnRunCommand(
 
     // 直接给了一个 401 ，那么就需要重新登录了，我需要主动刷新一下页面
     if (resp.status == 401) {
-      window.location.reload();
+      // 清空本地票据（由调用方注入，如 wn-server.exec 里置 undefined）
+      options.clearTicket?.();
+      //window.location.reload();
       return;
     }
 
