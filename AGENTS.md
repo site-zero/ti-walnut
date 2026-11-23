@@ -2,6 +2,8 @@
 
 `@site0/ti-walnut`：基于 TiJS 的 Walnut 前端组件与数据访问库。别通读 `dist/`、`node_modules/`。
 
+> 维护：本文件由智能体自己维护；改之前先读 [如何编写AGENTS.md](../dev-tools/doc/write-AGENTS.md)。
+
 ## 先读
 
 `package.json`（入口/命令）→ `index.d.ts` → `src/core/index.ts` + `src/core/wn.ts`（`Walnut` 单例）→ `src/lib/index.ts`（注册/出口）→ `src/_types/index.ts`；导航看 `doc/reference/INDEX.md`、`SOURCEMAP.md`。
