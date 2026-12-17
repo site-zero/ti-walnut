@@ -37,6 +37,7 @@ WnSignin.submit
 - `WalnutServer`：票据、登录、登出和请求头。
 - `useSessionStore`：响应式用户会话与登录动作。
 - `wnRunCommand`：读取会话 `PWD` 并处理命令响应宏。
+- 非 2xx 响应先尝试按 JSON5 解析（错误体也可能是 JSON）；解析失败才把响应文本按纯文本错误提示，且一次失败只提示一次。
 
 ## 延伸阅读
 

@@ -45,8 +45,10 @@ export async function wnRunCommand(
     init.body.append("in", options.input);
   }
 
+  let resp: Response;
+  let str: string;
   try {
-    let resp = await fetch(url, init);
+    resp = await fetch(url, init);
 
     // 直接给了一个 401 ，那么就需要重新登录了，我需要主动刷新一下页面
     if (resp.status == 401) {
@@ -56,7 +58,7 @@ export async function wnRunCommand(
       return;
     }
 
-    let str = await resp.text();
+    str = await resp.text();
     // 处理一下文本
     if (options.mos) {
       const results = str.split("\n" + options.mos);
@@ -65,19 +67,6 @@ export async function wnRunCommand(
       for (let i = 1; i < results.length; i++) {
         await processMOC(results[i]);
       }
-    }
-    // 处理响应文本的格式
-    if ("json" == options.as) {
-      try {
-        return JSON5.parse(str);
-      } catch (errParse) {
-        console.error("run-command re-fail to parse json: ", str, errParse);
-        await AlertError("Fail To Parse JSON", cmdText, errParse);
-      }
-    }
-    // 那么默认就是返回文本咯
-    else {
-      return str;
     }
   } catch (reason) {
     // 仅仅是 abort 那么很正常
@@ -93,6 +82,30 @@ export async function wnRunCommand(
     await AlertError("Fail To Process", cmdText, reason);
     throw reason;
   }
+
+  // 非 2xx：响应体也可能是 JSON，先按 JSON 解析；解析失败再按纯文本报错
+  if (!resp.ok) {
+    try {
+      return JSON5.parse(str);
+    } catch (errParse) {
+      console.error("run-command fail: ", str, errParse);
+      await AlertError("Fail To Process", cmdText, str);
+      throw str;
+    }
+  }
+
+  // 处理响应文本的格式
+  if ("json" == options.as) {
+    try {
+      return JSON5.parse(str);
+    } catch (errParse) {
+      console.error("run-command re-fail to parse json: ", str, errParse);
+      await AlertError("Fail To Parse JSON", cmdText, errParse);
+      throw errParse;
+    }
+  }
+  // 那么默认就是返回文本咯
+  return str;
 }
 
 /**
