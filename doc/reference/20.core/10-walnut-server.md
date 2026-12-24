@@ -46,7 +46,7 @@ import { Walnut } from "@site0/ti-walnut";
 - **`loadContent` / `loadContentAsList`**：加载对象内容。
 - **`getUrlForObjContent`**：生成对象内容 URL，可控制下载方式、文件名和是否携带票据。
 - **`getUrlForObjDownload` / `getUrlForObjOpen`**：生成下载或打开所需的 URL 与参数。
-- **`exec(cmdText, options?)`**：执行 Walnut 命令，默认返回文本，`as: "json"` 时用 JSON5 解析。
+- **`exec(cmdText, options?)`**：执行 Walnut 命令，默认返回文本，`as: "json"` 时用 JSON5 解析。非 2xx 的 JSON 错误体原样返回；`as: "json"` 的 `e.xxx : reason` 纯文本会抛带 `name`/`code` 的 `Error`，`as: "text"` 则保持原始文本。
 - **`uploadFile(file, options)`**：上传文件，支持进度、取消和附加元数据。
 
 ## 典型用法

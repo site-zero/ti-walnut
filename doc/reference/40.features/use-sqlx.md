@@ -58,7 +58,7 @@ const rows = await sqlx.select(
 
 - `query` 会把 `columns` 转为逗号分隔字符串，并把分页参数展开到命令上下文。
 - `exec` 默认启用事务（`transLevel` 默认 `1`）；设为 `0` 可不追加 `@trans`。
-- `exec` 服务端文本若以 `e.*` 错误格式返回，会转换为带 `name` 的 `Error` 再抛出。
+- `exec` 以 `as: "json"` 执行；服务端若以 `e.* : reason` 文本报错，会先转换为带 `name` 的 `Error` 再抛出。
 - 查询错误会记录当前 SQL 与参数后继续抛出，调用方需要处理失败。
 - `useSqlx` 缓存的是操作 API，不是查询结果；不要把它当作数据缓存 store。
 

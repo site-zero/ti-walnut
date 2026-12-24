@@ -37,7 +37,7 @@ WnSignin.submit
 - `WalnutServer`：票据、登录、登出和请求头。
 - `useSessionStore`：响应式用户会话与登录动作。
 - `wnRunCommand`：读取会话 `PWD` 并处理命令响应宏。
-- 非 2xx 响应先尝试按 JSON5 解析（错误体也可能是 JSON）；解析失败才把响应文本按纯文本错误提示，且一次失败只提示一次。
+- 非 2xx 响应先尝试按 JSON5 解析（错误体也可能是 JSON）；解析失败时：`as:"json"` 下形如 `e.xxx : reason` 的文本会重建为带 `name`/`code` 的 `Error`（仍只提示一次），其余仍是纯文本错误；`as:"text"` 保持原始文本。
 
 ## 延伸阅读
 

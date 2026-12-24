@@ -100,6 +100,38 @@ describe("wnRunCommand", () => {
     expect(alertErrorMock.mock.calls[0][2]).toBe(serverText);
   });
 
+  it("rebuilds a non-2xx e.xxx text as a named Error when as=json", async () => {
+    const serverText =
+      "e.cmd.sqlx_dvcheck.fail : com.site0.walnut.ext.data.sqlx.processor.SqlExecResult@45be9f2e\n";
+    mockResponse(500, serverText);
+
+    let err: any;
+    try {
+      await runCommand("sqlx ...", { as: "json" });
+    } catch (e) {
+      err = e;
+    }
+
+    expect(err).toBeInstanceOf(Error);
+    expect(err.name).toBe("e.cmd.sqlx_dvcheck.fail");
+    expect(err.code).toBe("e.cmd.sqlx_dvcheck.fail");
+    expect(err.message).toBe(
+      "com.site0.walnut.ext.data.sqlx.processor.SqlExecResult@45be9f2e"
+    );
+    expect(alertErrorMock).toHaveBeenCalledTimes(1);
+    expect(alertErrorMock.mock.calls[0][0]).toBe("Fail To Process");
+  });
+
+  it("keeps a non-2xx e.xxx text as raw text when as=text", async () => {
+    const serverText = "e.cmd.sqlx_dvcheck.fail : SqlExecResult@45be9f2e";
+    mockResponse(500, serverText);
+
+    await expect(runCommand("sqlx ...", { as: "text" })).rejects.toBe(
+      serverText
+    );
+    expect(alertErrorMock.mock.calls[0][0]).toBe("Fail To Process");
+  });
+
   it("clears the ticket and returns on 401", async () => {
     mockResponse(401, "unauthorized");
     const clearTicket = vi.fn();

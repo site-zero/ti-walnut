@@ -28,6 +28,14 @@ export type ListStoreConflicts = {
 
 export type WnExecOptions = {
   input?: string;
+  /**
+   * 成功响应的解析方式：
+   * - "json"：按 JSON5 解析；非 2xx 纯文本若形如 `e.xxx : reason`，会抛带
+   *   `name`/`code` 的 Error（调用方可按 `err.name` 分流）
+   * - "text"（默认）：原样返回文本；错误保持原文本
+   *
+   * 非 2xx 的 JSON 错误体无论 as 为何都会按 JSON 返回。
+   */
   as?: "json" | "text";
   signal?: AbortSignal;
 

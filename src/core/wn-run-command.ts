@@ -2,6 +2,22 @@ import { SessionStore, useSessionStore, WnExecOptions } from "@site0/ti-walnut";
 import { AlertError, Vars } from "@site0/tijs";
 import JSON5 from "json5";
 
+const LOGIC_ERROR_RE = /^(e\.[^ :]+)(?:\s*:\s*([\s\S]+))?$/;
+
+/**
+ * 服务端命令失败时可能输出 `e.cmd.xxx : reason` 纯文本。
+ * as:"json" 的调用方按 Error.name 分流；把它还原为带 name/code 的 Error，
+ * 不要退化成字符串（那样 err.name 会丢失）。
+ */
+function parseLogicError(str: string): (Error & { code?: string }) | undefined {
+  let m = LOGIC_ERROR_RE.exec(str.trim());
+  if (!m) return;
+  let err: Error & { code?: string } = new Error(m[2]?.trim() || m[1]);
+  err.name = m[1];
+  err.code = m[1];
+  return err;
+}
+
 export async function wnRunCommand(
   url: string,
   init: RequestInit,
@@ -89,6 +105,19 @@ export async function wnRunCommand(
       return JSON5.parse(str);
     } catch (errParse) {
       console.error("run-command fail: ", str, errParse);
+
+      // as:"json" 时，服务端逻辑错误（e.xxx : reason）也按结构化 Error 抛出，
+      // 让上层可以按 err.name 分流；as:"text" 时维持原文本。
+      let logicErr = "json" == options.as ? parseLogicError(str) : undefined;
+      if (logicErr) {
+        try {
+          await AlertError("Fail To Process", cmdText, str);
+        } catch {
+          // AlertError 以 reason 拒绝；这里继续抛按 name 分类后的 Error
+        }
+        throw logicErr;
+      }
+
       await AlertError("Fail To Process", cmdText, str);
       throw str;
     }

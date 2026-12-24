@@ -11,7 +11,6 @@ import {
   Walnut,
 } from "@site0/ti-walnut";
 import { AlertError, Vars } from "@site0/tijs";
-import JSON5 from "json5";
 import _ from "lodash";
 
 const debug = false;
@@ -330,19 +329,7 @@ export function defineSqlx(daoName?: string) {
     // 执行查询
     let input = JSON.stringify(inputs);
     try {
-      let re = await Walnut.exec(cmdText, { input, as: "text" });
-
-      // 看看是否是逻辑错误
-      let m = /^(e\.[^ :]+)(\s*:\s*(.+))$/.exec(_.trim(re));
-      if (m) {
-        let err = new Error(re);
-        err.name = m[1];
-        err.message = m[3];
-        throw err;
-      }
-
-      // 解析
-      let result = JSON5.parse(re);
+      let result = await Walnut.exec(cmdText, { input, as: "json" });
 
       // 错误
       if (!_.isPlainObject(result) && !_.isArray(result)) {
