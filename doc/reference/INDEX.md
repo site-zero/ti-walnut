@@ -57,11 +57,11 @@ status: done
 ### view · 冲突与 Hub
 
 - [WnConflictView](30.components/view/conflict/wn-conflict-view.md)：冲突对比视图登记页。
-- [WnHubAvatar](30.components/view/hub/wn-hub-avatar.md)：用户头像与会话入口登记页。
-- [WnHubFoot](30.components/view/hub/wn-hub-foot.md)：Hub 底部状态与提示区登记页。
-- [WnHubSession](30.components/view/hub/wn-hub-session.md)：Hub 会话操作区登记页。
-- [WnHubSideNav](30.components/view/hub/wn-hub-side-nav.md)：Hub 侧边导航登记页。
-- [WnHubSky](30.components/view/hub/wn-hub-sky.md)：Hub 顶部区域登记页。
+- [WnHubAvatar](30.components/view/hub/wn-hub-avatar.md)：用户身份图标与管理员切号入口的宿主边界。
+- [WnHubFoot](30.components/view/hub/wn-hub-foot.md)：底部默认三组内容、动态事件/复制分支与提示 maker。
+- [WnHubSession](30.components/view/hub/wn-hub-session.md)：会话菜单、logout 意图与宿主 signOut 接线。
+- [WnHubSideNav](30.components/view/hub/wn-hub-side-nav.md)：共享侧边栏数据、fire 事件与宿主路由/高亮责任。
+- [WnHubSky](30.components/view/hub/wn-hub-sky.md)：顶部全局字段与内嵌固定参数 Session 的边界。
 
 ### view · 对象
 
