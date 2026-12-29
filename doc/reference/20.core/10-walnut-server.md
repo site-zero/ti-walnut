@@ -46,7 +46,7 @@ import { Walnut } from "@site0/ti-walnut";
 - **`loadContent` / `loadContentAsList`**：加载对象内容。
 - **`getUrlForObjContent`**：生成对象内容 URL，可控制下载方式、文件名和是否携带票据。
 - **`getUrlForObjDownload` / `getUrlForObjOpen`**：生成下载或打开所需的 URL 与参数。
-- **`exec(cmdText, options?)`**：执行 Walnut 命令，默认返回文本，`as: "json"` 时用 JSON5 解析。非 2xx 的 JSON 错误体原样返回；`as: "json"` 的 `e.xxx : reason` 纯文本会抛带 `name`/`code` 的 `Error`，`as: "text"` 则保持原始文本。
+- **`exec(cmdText, options?)`**：执行 Walnut 命令，默认返回文本，`as: "json"` 时用 JSON5 解析。默认（legacy）下非 2xx 的 JSON 错误体会 **JSON5 解析后作为 resolved 值返回（不 reject、不弹窗）**，401 清票据回调后 resolved `undefined`；`as: "json"` 的非 2xx `e.xxx : reason` 纯文本会弹错后抛带 `name`/`code` 的 `Error`，其他非 2xx 纯文本弹错后 reject 原文。新增可选 `strict: true`（默认 `false`）供内部/高风险链路：非 2xx（含 JSON 错误对象与 401）一律 reject 携带 HTTP `status` 与解析前原始响应文本的错误（内部保存链路用 `legacyTransportResolved` 区分其中 legacy 默认 resolved 的子集）。不能仅凭默认 Promise resolved 判断命令执行成功。`Walnut.exec` 会原样透传 `options`（含 `strict`）到底层 `wnRunCommand`，运行时透传行为不变。
 - **`uploadFile(file, options)`**：上传文件，支持进度、取消和附加元数据。
 
 ## 典型用法

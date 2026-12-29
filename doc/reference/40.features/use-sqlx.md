@@ -58,8 +58,8 @@ const rows = await sqlx.select(
 
 - `query` 会把 `columns` 转为逗号分隔字符串，并把分页参数展开到命令上下文。
 - `exec` 默认启用事务（`transLevel` 默认 `1`）；设为 `0` 可不追加 `@trans`。
-- `exec` 以 `as: "json"` 执行；服务端若以 `e.* : reason` 文本报错，会先转换为带 `name` 的 `Error` 再抛出。
-- 查询错误会记录当前 SQL 与参数后继续抛出，调用方需要处理失败。
+- `exec` 以 `as: "json"` 执行：默认（legacy，`strict` 为假）非 2xx JSON 错误对象按普通对象 resolved 返回（不能仅凭 Promise resolved 判定 SQL 成功），非 2xx `e.* : reason` 文本转为带 `name` 的 `Error` 抛出（弹窗关闭后 reject），默认调用 `Walnut.exec` 的参数保持 `{ input, as: "json" }` 不含 `strict`；传 `{ strict: true }`（默认 `false`）时非 2xx（含 JSON 错误对象与 401）及 SQL 失败向上 reject，供 `useRdsListStore` 保存链路使用。
+- `query` / `count` 查询错误会记录当前 SQL 与参数后继续抛出，调用方需要处理失败。
 - `useSqlx` 缓存的是操作 API，不是查询结果；不要把它当作数据缓存 store。
 
 ## 延伸阅读

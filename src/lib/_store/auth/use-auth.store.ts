@@ -1,4 +1,4 @@
-import { AlertError, jsonClone, Str, Vars } from "@site0/tijs";
+import { jsonClone, Str, Vars } from "@site0/tijs";
 import _ from "lodash";
 import { computed, ComputedRef } from "vue";
 import {
@@ -29,6 +29,31 @@ import {
   to_user_role_grps,
 } from "./auth-user-roles";
 import { useAuthResetPasswd } from "./use-auth-reset-passwd";
+import {
+  alertErrorSafe,
+  isErrorAlerted,
+  markErrorMeta,
+} from "../../../core/wn-run-command";
+
+export type AuthSaveGroupKey = "users" | "roles" | "userRoleMappings";
+export type AuthSaveFailure = { group: AuthSaveGroupKey; reason: unknown };
+
+/** `AuthStore.saveChange({ strict: true })` 在任一失败组存在时抛出的汇总错误 */
+export class AuthSaveChangeError extends Error {
+  readonly failures: AuthSaveFailure[];
+  constructor(failures: AuthSaveFailure[]) {
+    super(
+      `AuthStore.saveChange failed for ${failures.length} group(s): ${failures
+        .map((f) => f.group)
+        .join(", ")}`
+    );
+    this.name = "AuthSaveChangeError";
+    this.failures = failures;
+    if (failures[0]) {
+      markErrorMeta(this, { cause: failures[0].reason });
+    }
+  }
+}
 
 type StoreType = "std" | "rds";
 
@@ -300,21 +325,49 @@ export function useAuthStore(options: AuthStoreOptions) {
   //---------------------------------------------
   // 远程方法
   //---------------------------------------------
-  async function saveChange({ force = false } = {}) {
-    try {
-      await Promise.all([
-        _users.saveChange({ force }),
-        _roles.saveChange({ force }),
-        _user_role_mappings.saveChange({ force }),
-      ]);
-      // 清除本地修改
-      _users.dropChange();
-      _roles.dropChange();
-      _user_role_mappings.dropChange();
-    } catch (err) {
-      AlertError("Fail to SaveChange", "AuthStore.saveChange", err);
-      console.error(err);
+  async function saveChange({
+    force = false,
+    strict = false,
+  }: { force?: boolean; strict?: boolean } = {}): Promise<void> {
+    const groups = [
+      { key: "users", store: _users },
+      { key: "roles", store: _roles },
+      { key: "userRoleMappings", store: _user_role_mappings },
+    ] as const;
+
+    // 内部统一 strict 收集每组真实成败，避免 Promise.all 短路丢弃慢组结果
+    const settled = await Promise.allSettled(
+      groups.map((g) => g.store.saveChange({ force, strict: true }))
+    );
+
+    const failures: AuthSaveFailure[] = [];
+    settled.forEach((res, i) => {
+      const { store, key } = groups[i];
+      if (res.status === "fulfilled") {
+        // 只清确认成功的组
+        store.dropChange();
+      } else {
+        failures.push({ group: key, reason: res.reason });
+      }
+    });
+
+    if (failures.length > 0) {
+      const unalerted = failures.filter((f) => !isErrorAlerted(f.reason));
+      for (const f of unalerted) {
+        await alertErrorSafe("Fail to SaveChange", "AuthStore.saveChange", f.reason);
+        markErrorMeta(f.reason, { alerted: true });
+      }
+      console.error(
+        "AuthStore.saveChange failed:",
+        failures.map((f) => f.reason)
+      );
+      if (strict) {
+        throw new AuthSaveChangeError(failures);
+      }
     }
+
+    // 默认成功/失败均 resolved undefined（与 HEAD 一致）
+    return;
   }
   //---------------------------------------------
   async function reload() {

@@ -41,6 +41,12 @@ import {
 } from "@site0/tijs";
 import _ from "lodash";
 import { computed, ref } from "vue";
+import {
+  alertErrorSafe,
+  isErrorAlerted,
+  isLegacyTransportResolved,
+  markErrorMeta,
+} from "../../../core/wn-run-command";
 
 const debug = false;
 
@@ -1177,14 +1183,24 @@ function defineRdsListStore(options: RdsListStoreOptions) {
 
   //               远程更新方法
   async function saveChange(setup: Vars = {}) {
-    const { transLevel = 1 } = setup;
+    const { transLevel = 1, strict = false } = setup;
     // 获取改动信息
     let mcre = makeChanges();
     if (debug) console.log("saveChange", mcre);
 
-    // 有错误的话，不要执行
+    // 有错误的话，不要执行：内部 quiet 合并，由本层安全弹一次窗并按 strict/legacy 决定 Promise
     let changes: SqlExecAction[] = [];
-    if (JoinChange.WithError == joinSqlChanges(changes, mcre)) {
+    if (JoinChange.WithError == joinSqlChanges(changes, mcre, { quiet: true })) {
+      const errMsgs = _.map(mcre.errors ?? [], (err: any) => err.errMsg);
+      await alertErrorSafe("Fail to joinChanges", null, errMsgs);
+      if (strict) {
+        const reason = new Error("Save failed: change validation failed") as any;
+        reason.name = "RdsSaveChangeError";
+        reason.kind = "validation";
+        reason.cause = mcre.errors;
+        markErrorMeta(reason, { alerted: true });
+        throw reason;
+      }
       return;
     }
 
@@ -1194,11 +1210,12 @@ function defineRdsListStore(options: RdsListStoreOptions) {
       return;
     }
     //console.log('changes', changes);
-    // 执行更新
+    // 执行更新：组内统一走 strict 以识别非 2xx JSON/401/abort，再按 legacyTransportResolved 还原组默认 Promise
     _action_status.value = "saving";
     try {
       await sqlx.exec(changes, {
         transLevel,
+        strict: true,
       });
       // 更新远程结果
       if (options.refreshWhenSave) {
@@ -1206,9 +1223,24 @@ function defineRdsListStore(options: RdsListStoreOptions) {
         //强制取消本地改动
         _local.reset();
       }
-    } catch (e) {
-      // 捕获错误
-      await AlertError("Save Failed", null, e);
+      return;
+    } catch (e: any) {
+      const legacyResolved = isLegacyTransportResolved(e);
+      const aborted = !!e?.isAbort || e?.name === "AbortError";
+
+      // 401 与 abort 不弹错误窗（同 HEAD）；其余非已弹窗错误安全补一次组级 "Save Failed"
+      if (!aborted && !(legacyResolved && e?.status === 401)) {
+        if (!(legacyResolved && isErrorAlerted(e))) {
+          await alertErrorSafe("Save Failed", null, e);
+          markErrorMeta(e, { alerted: true });
+        }
+      }
+
+      // strict 全部抛出；默认仅 HEAD 传输层本会 resolved 的失败返回 resolved，其余保持 reject 原错误引用
+      if (strict || !legacyResolved) {
+        throw e;
+      }
+      return;
     } finally {
       // 清理状态
       _action_status.value = undefined;

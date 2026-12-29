@@ -94,10 +94,10 @@ status: done
 ## 50.stores 响应式数据模型
 
 - [Stores 分区导航](50.stores/README.md)：store 分类与共享范围。
-- [会话与认证](50.stores/session-auth.md)：共享会话和用户角色组合模型。
+- [会话与认证](50.stores/session-auth.md)：共享会话和用户角色组合模型、saveChange 失败矩阵与草稿保留。
 - [标准对象列表](50.stores/std-list.md)：对象查询、祖先加载、选择、编辑、内容和冲突。
 - [标准对象 Meta](50.stores/std-meta.md)：单对象元数据与内容编辑。
-- [RDS stores](50.stores/rds.md)：SQLX 列表、单记录和精简模型。
+- [RDS stores](50.stores/rds.md)：SQLX 列表、单记录和精简模型，以及 saveChange 默认逐路径行为与 strict 选项。
 - [本地编辑与内容](50.stores/local-edit.md)：本地草稿、差异和 SQLX 变更。
 - [GUI 与辅助 stores](50.stores/gui-and-utils.md)：侧边栏、布局模式和实体 ID 缓存。
 

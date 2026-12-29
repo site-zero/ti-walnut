@@ -1207,6 +1207,10 @@ export class WalnutServer {
     return _.trim(re as string);
   }
 
+  /**
+   * 执行 Walnut 命令。`options.strict` 默认 false 保持 legacy（非 2xx JSON 解析后 resolved）；
+   * 传 `true` 时非 2xx（含 401）与默认 bearAbort 中止一律 reject。
+   */
   async exec(cmdText: string, options: WnExecOptions = {}): Promise<any> {
     // 执行命令
     if (debug) console.log("exec>:", cmdText, options);

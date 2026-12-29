@@ -329,7 +329,10 @@ export function defineSqlx(daoName?: string) {
     // 执行查询
     let input = JSON.stringify(inputs);
     try {
-      let result = await Walnut.exec(cmdText, { input, as: "json" });
+      let result = await Walnut.exec(
+        cmdText,
+        options.strict ? { input, as: "json", strict: true } : { input, as: "json" }
+      );
 
       // 错误
       if (!_.isPlainObject(result) && !_.isArray(result)) {
@@ -395,7 +398,13 @@ export function tryAlertJoinChangeError(
   if (errors && errors.length > 0) {
     console.warn("joinSqlChanges errors:", errors);
     const errMsgs = _.map(errors, (err) => err.errMsg);
-    AlertError("Fail to joinChanges", null, errMsgs);
+    try {
+      void Promise.resolve(
+        AlertError("Fail to joinChanges", null, errMsgs)
+      ).catch(() => {});
+    } catch {
+      // 防御同步 throw 的 AlertError 测试桩
+    }
     return true;
   }
   return false;
