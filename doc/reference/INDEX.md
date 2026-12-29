@@ -65,15 +65,15 @@ status: done
 
 ### view · 对象
 
-- [WnObjBrowser](30.components/view/obj/wn-obj-browser.md)：worker/puppet 对象浏览器完整用法。
-- [WnObjBrowserSkyBar](30.components/view/obj/wn-obj-browser-sky-bar.md)：对象浏览器顶部操作条登记页。
-- [WnObjGallery](30.components/view/obj/wn-obj-gallery.md)：对象展示形态登记页。
-- [WnObjList](30.components/view/obj/wn-obj-list.md)：对象列表登记页。
-- [WnObjMeta](30.components/view/obj/wn-obj-meta.md)：对象元数据表单登记页。
-- [WnObjPreview](30.components/view/obj/wn-obj-preview.md)：对象内容预览登记页。
-- [WnObjTable](30.components/view/obj/wn-obj-table.md)：对象表格登记页。
-- [WnObjViewer](30.components/view/obj/wn-obj-viewer.md)：元数据、预览、内容与块事件路由。
-- [WnObjWall](30.components/view/obj/wn-obj-wall.md)：对象墙贴布局登记页。
+- [WnObjBrowser](30.components/view/obj/wn-obj-browser.md)：worker/puppet 对象浏览器的边界与基本用法。
+- [WnObjBrowserSkyBar](30.components/view/obj/wn-obj-browser-sky-bar.md)：对象浏览器顶部操作条（面包屑展示、模式/详情切换与刷新事件）。
+- [WnObjGallery](30.components/view/obj/wn-obj-gallery.md)：wall/table 可切换对象展示与上传入口适配。
+- [WnObjList](30.components/view/obj/wn-obj-list.md)：WnObj 默认字段化的 TiList 薄封装。
+- [WnObjMeta](30.components/view/obj/wn-obj-meta.md)：受控对象元数据表单与 diff 变更事件。
+- [WnObjPreview](30.components/view/obj/wn-obj-preview.md)：只读对象内容预览、类型分支与文本加载。
+- [WnObjTable](30.components/view/obj/wn-obj-table.md)：默认对象列表格、受控选择与上传入口。
+- [WnObjViewer](30.components/view/obj/wn-obj-viewer.md)：元数据、预览、内容与块事件两段路由。
+- [WnObjWall](30.components/view/obj/wn-obj-wall.md)：默认对象缩略图/图标卡片与选择载荷适配。
 
 ### view · RDS 与其他
 
