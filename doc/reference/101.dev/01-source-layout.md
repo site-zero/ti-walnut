@@ -1,6 +1,6 @@
 ---
 title: 仓库源码布局
-keywords: [源码布局, src, core, lib, types, index]
+keywords: [源码布局, src, core, lib, types, index, pack:check, TiWalnut]
 status: done
 ---
 
@@ -8,8 +8,11 @@ status: done
 
 ```text
 ti-walnut/
-├─ index.d.ts                 # 包总出口：types/core/i18n/lib
+├─ index.d.ts                 # 本地源码契约桶（保留兼容）：types/core/i18n/lib
+├─ tsconfig.json              # TS/Vue 源码检查配置（paths 把 @site0/ti-walnut 指到 src/index.ts）
+├─ tsconfig.build.json        # 声明专用构建配置（emitDeclarationOnly，输出 types/）
 ├─ src/
+│  ├─ index.ts                # 库构建入口纯桶：与 index.d.ts 相同的 4 个 export *
 │  ├─ _types/                # 公共 TypeScript 契约
 │  ├─ core/                  # 服务单例、命令、路径、字典、主题与 ID
 │  │  └─ support/            # core 内部支持逻辑
@@ -29,13 +32,30 @@ ti-walnut/
 │  ├─ note/                  # 非正式笔记，不发布
 │  └─ www-gen-site.json5     # 文档站配置
 ├─ scripts/check-docs.mjs     # 文档结构与链接检查
+├─ scripts/finalize-dist.mjs  # 构建收尾：断言产物非空、复制 .umd.cjs、写 ti-walnut.js 壳
+├─ scripts/check-pack.mjs     # --precheck / --clean-types / 裸 pack:check / 跨库 E2E
 ├─ typedoc.json               # TypeDoc API 入口配置
-└─ vite.config.ts             # 库构建配置
+└─ vite.config.ts             # 库构建配置（entry 为 src/index.ts）
 ```
 
 ## 包入口
 
-`index.d.ts` 依次导出 `src/_types`、`src/core`、`src/i18n`、`src/lib`。`src/lib/index.ts` 在导出前执行五组 `tiPutComponents`，因此导入库具有组件注册副作用。
+仓库内保留两个纯导出桶：`index.d.ts` 是本地源码契约桶（与根 `index.d.ts` 保持一致，供本地契约与兼容基线检查读取），`src/index.ts` 是 Vite lib 构建与声明生成的入口；两者都只依次 `export *` 自 `_types`、`core`、`i18n`、`lib`，不新增或删除任何命名导出。`src/lib/index.ts` 在模块求值时通过 `tiPutComponents` 把库内组件注册到 TiJS 组件表，因此静态导入库即具有组件注册副作用。
+
+发布包通过 `files` 只发布 `types`、`dist`、`assets`（历史 `assets` 目录当前不存在时 npm 自动忽略），根物理 `index.d.ts` 不进包；包说明符 `@site0/ti-walnut/index.d.ts` 由 `exports["./index.d.ts"]` 映射到 `./types/index.d.ts`，深类型子路径由 `./types/*.d.ts` 与 `./types/*` 双通配覆盖。绕过 `exports` 直接读物理文件 `node_modules/@site0/ti-walnut/index.d.ts` 的方式在发布包中不可用（外部只读扫描 0 处此类用法）。`types/` 下声明（含 `types/index.d.ts` 与各分类 `index.d.ts`）由 `tsconfig.build.json` 生成，顶层 `types` 字段与 `exports["."].types` 都指向 `./types/index.d.ts`。
+
+运行时与样式产物对应关系：
+
+- `exports["."].import` 与 `default` 指向 `dist/ti-walnut.es.js`（真实 ESM 入口；条件 `types` 排最前）。
+- `package.json` 的 `module` 保持 `./dist/ti-walnut.js`，该文件是由 `finalize-dist.mjs` 生成的 `export * from "./ti-walnut.es.js";` 转发壳（与根 ESM 同一模块实例）；`exports` 中的 `./dist/ti-walnut.js` 与 `./dist/ti-walnut.es.js` 显式键的 `import`/`default` 也指向 `./dist/ti-walnut.es.js` 并带 `types`。
+- `main` 与 `exports["."].require` 均为 `./dist/ti-walnut.umd.cjs`（由 `ti-walnut.umd.js` 字节级复制，CJS `require()` 走它）；物理 `dist/ti-walnut.umd.js` 保留，其他 `dist/` 文件由 `./dist/*` 通配放行。
+- 样式经 `"./style.css": "./dist/style.css"` 导出（`./dist/style.css` 也可经 `./dist/*` 访问），`package.json` 本身可由 `./package.json` 导出。`vue` 与 `@site0/tijs`（含 `@site0/tijs/` 子路径）在 Rollup 中 `external`，避免把 TiJS 注册表与字段/列单例内联成第二份实例。
+
+**UMD 浏览器全局与模块入口区分**：浏览器 `<script>` 方式加载 `dist/ti-walnut.umd.js` 挂载的全局对象是 **`window.TiWalnut`**（`lib.name: 'TiWalnut'`），TiJS 全局是 **`window.Ti`**（Vue 全局是 `window.Vue`），两者互不覆盖。原 `lib.name: 'Ti'` 一旦把 `@site0/tijs` 设为 external，Rollup 浏览器包装器会变成先建空对象赋给 `Ti` 再从它取 TiJS 导出的自覆盖形态，因此改为独立的 `TiWalnut`；`fileName` 仍为 `ti-walnut.${format}.js`，所有产物文件名不变。纯 `<script>` 顺序为 `vue.global.prod.js` → `window.vue = window.Vue`（TiJS 当前 UMD 包装器尾部引用小写 `window.vue` 的既有事实）→ `tijs.umd.js` → `ti-walnut.umd.js`；`main`/`require` 模块入口仍是 `dist/ti-walnut.umd.cjs`，`import` 是 `dist/ti-walnut.es.js`。
+
+**CJS/ESM 单例边界**：在同一进程内混用 CJS `require('@site0/tijs')`（加载 `tijs.umd.cjs`）与 ESM `import('@site0/tijs')`（加载 `tijs.es.js`）会得到两套独立的模块级组件注册表和字段/列 Map。本库只承诺 ESM 与 CJS 在各自独立进程中可用且导出键集合一致，**不承诺同进程跨 ESM/CJS 共享 TiJS 单例**。
+
+自举与自引用：`tsconfig.json` 的 `compilerOptions.paths` 和 `vite.config.ts` 的 `resolve.alias` 把包内自引用 `@site0/ti-walnut` 固定到 `src/index.ts`，保证 fresh checkout（尚无 `types/`）时 `vue-tsc --noEmit` 与 Vitest 不会解析到不存在的 `types/index.d.ts`；`vite.config.ts` 的 `ti-walnut-self-root` pre 插件只把越过 `src` 精确解析到仓库根的相对导入转到 `src/index.ts`，不影响解析到 `src/lib` 的相对导入。包根 `package.json` 的 `types` 字段也让 `types/` 内的目录型相对声明引用闭环。
 
 ## 组件目录组成
 
@@ -52,7 +72,8 @@ ti-walnut/
 ## 延伸阅读
 
 - **源码入口**
-  - `index.d.ts`、`src/lib/index.ts` —— 包与组件入口。
+  - `index.d.ts`、`src/index.ts`、`src/lib/index.ts` —— 本地契约桶、构建桶与组件注册入口。
+  - `tsconfig.build.json` 与 `scripts/finalize-dist.mjs` —— 声明输出与 dist 收尾。
   - `src/lib/view/obj/obj-viewer/` —— 较完整组件目录示例。
 - **相关文档**
   - [架构分层](../10.concepts/01-architecture.md) —— 各源码层次的运行时关系。
