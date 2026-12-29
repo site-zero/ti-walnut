@@ -18,7 +18,7 @@ Walnut 与 TiJS 当前的 `dependencies` 都固定声明了 `"vue": "3.5.21"`（
 
 ## 引入样式
 
-在消费工程入口样式文件 `style.scss` 中写入下面两行 TiJS 公开 Sass 入口：
+在消费工程入口样式文件 `style.scss` 中写入下面两行 TiJS 公开 Sass 入口（提供变量/mixin 与主题/基础样式；TiJS 组件样式另需显式导入 `@site0/tijs/style.css`）：
 
 ```scss
 @use "@site0/tijs/sass/_all.scss" as *;
@@ -27,8 +27,9 @@ Walnut 与 TiJS 当前的 `dependencies` 都固定声明了 `"vue": "3.5.21"`（
 
 - 使用 `.scss` 文件时宿主需安装 `sass`（如 `npm install -D sass`）。T-PKG 后 TiJS 样式随包发布在 `dist/sass/`，两个公开入口由 TiJS `exports` 的 `sass` 条件映射到 `dist/sass`。
 - `@use "@site0/tijs/sass/_all.scss" as *;` 引入 TiJS mixins 与工具函数（`as *` 便于直接调用 `SZ` 等工具）；`@use "@site0/tijs/sass/app.scss";` 输出 `:root` 主题变量与全局基础样式。顺序固定先 `_all.scss` 后 `app.scss`。
+- **TiJS 组件样式**：上面两行 Sass（`_all.scss` + `app.scss`）只提供全局变量/mixin 与主题/基础样式，**不含** `.ti-input-box`、`.ti-label`、`.ti-check` 等组件样式；TiJS 组件样式抽取在 `@site0/tijs/style.css`（`dist/style.css`）且库 JS 不自动注入，必须一并显式导入。
 - **Walnut 组件样式**：库构建时已把组件样式抽取为 `dist/style.css`，库 JS 不会自动把 CSS 注入页面，必须显式导入 `import "@site0/ti-walnut/style.css";`。旧写法 `import "@site0/ti-walnut/dist/style.css";` 也可用（指向同一物理文件），二选一不要重复写。
-- 在 `main.ts` 中先 `import "./style.scss";`（TiJS 样式）再 `import "@site0/ti-walnut/style.css";`（Walnut 组件样式），下面两个 `main.ts` 变体都按此顺序写好。组件 `<style lang="scss">` 内也可单独 `@use "@site0/tijs/sass/_all.scss" as *;`。
+- 在 `main.ts` 中依次写 `import "./style.scss";`（TiJS 变量与全局基础样式）→ `import "@site0/tijs/style.css";`（TiJS 组件样式）→ `import "@site0/ti-walnut/style.css";`（Walnut 组件样式），下面两个 `main.ts` 变体都按此顺序写好。组件 `<style lang="scss">` 内也可单独 `@use "@site0/tijs/sass/_all.scss" as *;`。
 - **legacy 入口提示**：T-PKG 保留了 `@site0/tijs/style.scss`、`@site0/tijs/scss`、`@site0/tijs/sass/*` 与旧 `@site0/tijs/src/assets/style/*` 映射，老项目可用，新项目统一用上面两行。Walnut **没有**根级 SCSS 源入口，不要写 `@use "@site0/ti-walnut/style.scss"`。
 - TiJS 侧通用机制（初始化、注册表与字段模型）可查阅跨库纯文本路径 `tijs/doc/reference/00.start-here/01-getting-started.md` 与 `tijs/doc/reference/40.features/field/field-overview.md`。
 
@@ -48,6 +49,7 @@ import {
 import { Walnut, installWalnutI18n } from "@site0/ti-walnut";
 import App from "./App.vue";
 import "./style.scss";
+import "@site0/tijs/style.css";
 import "@site0/ti-walnut/style.css";
 
 const lang = "zh_cn";
@@ -149,6 +151,7 @@ import {
 import { installWalnutI18n } from "@site0/ti-walnut";
 import App from "./App.vue";
 import "./style.scss";
+import "@site0/tijs/style.css";
 import "@site0/ti-walnut/style.css";
 
 const lang = "zh_cn";
@@ -186,6 +189,7 @@ app.mount("#app");
 <script setup lang="ts">
 import type { WnObj } from "@site0/ti-walnut";
 import { WnObjMeta, WnObjTable, WnObjBrowser, WnLazyProxy } from "@site0/ti-walnut";
+import "@site0/tijs/style.css";
 import "@site0/ti-walnut/style.css";
 
 const sampleObj: WnObj = {

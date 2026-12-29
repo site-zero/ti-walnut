@@ -19,7 +19,7 @@ status: done
 
 上图先画静态 `import` 的模块求值副作用（早于 `main.ts` 函数体执行），再画显式运行时调用顺序；`Walnut.init({ lang })` 内部也会按 `lang` 再应用一次语言包（`src/core/wn-server.ts:243-247`），提前安装语言包是为了让标准字段标题与组件语言在挂载前就绪。默认 meta 表单和默认对象表格依赖 `init_ti_std_fields()`/`init_ti_std_columns()`，两库 import 本身只注册组件、不会自动调用它们。`lang` 用下划线键 `"zh_cn"` 以满足 `I18nLang` 类型；联网分支用 `.then` 挂载以兼容 Vite 默认 `build.target`；本地无后端时 `Walnut.init` 内部 `loadLoginSetup` 的网络请求未捕获异常会导致 Promise reject，故离线 smoke 跳过它直接挂载。
 
-样式入口同样分两部分：入口 `style.scss` 中按顺序 `@use` TiJS 的 `_all.scss` 与 `app.scss` 两个公开 Sass 入口，`main.ts` 中显式导入 `@site0/ti-walnut/style.css`（Walnut 组件 CSS 不会由 JS 自动注入），完整写法与安装说明见 [快速上手](./01-getting-started.md)。
+样式入口依次包含三部分：入口 `style.scss` 中按顺序 `@use` TiJS 的 `_all.scss` 与 `app.scss` 两个公开 Sass 入口（提供变量/mixin 与全局基础样式），`main.ts` 中显式导入 `@site0/tijs/style.css`（TiJS 组件样式）与 `@site0/ti-walnut/style.css`（Walnut 组件样式）；两行 Sass 不含 `.ti-input-box` 等 TiJS 组件样式，两库 CSS 都不会由 JS 自动注入。完整写法与安装说明见 [快速上手](./01-getting-started.md)。
 
 ## 篇目
 

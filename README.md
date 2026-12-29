@@ -18,7 +18,7 @@ npm install @site0/tijs @site0/ti-walnut vue@3.5.21
 
 Walnut 与 TiJS 当前的 `dependencies` 都固定声明了 `"vue": "3.5.21"`。若安装时不带版本直接写 `vue`，npm 会把根 Vue 装成更新版本并为两库各嵌套一份 `vue@3.5.21`，多份 Vue 类型/运行时副本会导致组件安装类型报错；显式写 `vue@3.5.21` 可去重为同一份 Vue。业务项目若已把 `package.json` 的 `vue` 固定为 `3.5.21`，直接 `npm install @site0/tijs @site0/ti-walnut` 亦可。
 
-样式需显式引入：消费工程样式文件（如 `style.scss`）中先写 `@use "@site0/tijs/sass/_all.scss" as *;` 再写 `@use "@site0/tijs/sass/app.scss";`（使用 `.scss` 需宿主安装 `sass`）；`main.ts` 中按 `import "./style.scss";` 再 `import "@site0/ti-walnut/style.css";` 的顺序引入（Walnut 组件 CSS 已抽为 `dist/style.css`，库 JS 不自动注入样式；旧路径 `@site0/ti-walnut/dist/style.css` 指向同一文件，二选一即可）。Walnut 没有根级 SCSS 源入口，不要写 `@use "@site0/ti-walnut/style.scss"`。
+样式需显式引入：消费工程样式文件（如 `style.scss`）中先写 `@use "@site0/tijs/sass/_all.scss" as *;` 再写 `@use "@site0/tijs/sass/app.scss";`（使用 `.scss` 需宿主安装 `sass`）。注意这两行 Sass 只提供变量/mixin 与主题/基础样式，不含 `.ti-input-box` 等 TiJS 组件样式；TiJS 组件样式在 `@site0/tijs/style.css`（`dist/style.css`）。两库库 JS 都不自动注入组件 CSS，`main.ts` 中必须按 `import "./style.scss";` → `import "@site0/tijs/style.css";`（TiJS 组件样式，需显式导入）→ `import "@site0/ti-walnut/style.css";`（Walnut 组件样式）的顺序引入（Walnut CSS 旧路径 `@site0/ti-walnut/dist/style.css` 指向同一文件，二选一即可）。Walnut 没有根级 SCSS 源入口，不要写 `@use "@site0/ti-walnut/style.scss"`。
 
 联网完整引导 `main.ts`（面向可访问的 Walnut 服务）：
 
@@ -34,6 +34,7 @@ import {
 import { Walnut, installWalnutI18n } from "@site0/ti-walnut";
 import App from "./App.vue";
 import "./style.scss";
+import "@site0/tijs/style.css";
 import "@site0/ti-walnut/style.css";
 
 const lang = "zh_cn";
