@@ -24,7 +24,7 @@ const WnObjGalleryInfo: TiComInfo = {
   },
   com: WnObjGallery,
   install: (app: App) => {
-    app.component(COM_TYPE, WnObjGalleryInfo);
+    app.component(COM_TYPE, WnObjGallery);
   },
   defaultProps: "",
   exampleProps: [],

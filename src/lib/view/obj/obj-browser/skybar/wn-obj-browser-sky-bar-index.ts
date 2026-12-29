@@ -24,7 +24,7 @@ const WnObjBrowserSkyBarInfo: TiComInfo = {
   },
   com: WnObjBrowserSkyBar,
   install: (app: App) => {
-    app.component(COM_TYPE, WnObjBrowserSkyBarInfo);
+    app.component(COM_TYPE, WnObjBrowserSkyBar);
   },
   defaultProps: "",
   exampleProps: [],

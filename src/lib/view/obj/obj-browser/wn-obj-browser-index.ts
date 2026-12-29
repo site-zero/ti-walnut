@@ -24,7 +24,7 @@ const WnObjBrowserInfo: TiComInfo = {
   },
   com: WnObjBrowser,
   install: (app: App) => {
-    app.component(COM_TYPE, WnObjBrowserInfo);
+    app.component(COM_TYPE, WnObjBrowser);
   },
   defaultProps: "",
   exampleProps: [],

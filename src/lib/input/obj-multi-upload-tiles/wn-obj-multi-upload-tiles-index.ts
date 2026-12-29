@@ -26,7 +26,7 @@ const WnObjMultiUploadTilesInfo: TiComInfo = {
   },
   com: WnObjMultiUploadTiles,
   install: (app: App) => {
-    app.component(COM_TYPE, WnObjMultiUploadTilesInfo);
+    app.component(COM_TYPE, WnObjMultiUploadTiles);
   },
   defaultProps: "",
   exampleProps: [],
