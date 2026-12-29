@@ -31,6 +31,14 @@ export type WnObjUploaderEmitter = {
 
 export type WnObjUploadSetup = Omit<WnUploadFileOptions, "progress" | "signal">;
 
+export type WnObjRemoveFileOptions = {
+  /**
+   * 远端 `rm` 是否使用 `Walnut.exec` 的 `strict` 模式。
+   * 默认 `false`，保持 legacy 的 1 参 `Walnut.exec(cmd)` 调用与非 2xx JSON resolved 行为。
+   */
+  strict?: boolean;
+};
+
 export type WnObjUploaderProps = {
   value?: WnObjInput | null;
   valueType?: WnObjInputType;
@@ -282,10 +290,9 @@ export function useWnObjUploader(
     // 取消上一次上传
     if (lastAbort) {
       lastAbort.abort();
-      lastAbort = new AbortController();
-    } else {
-      lastAbort = new AbortController();
     }
+    const controller = new AbortController();
+    lastAbort = controller;
 
     // 上传的配置
     let options: WnUploadFileOptions = {
@@ -293,7 +300,7 @@ export function useWnObjUploader(
       progress: ({ percent }) => {
         _progress.value = percent;
       },
-      signal: lastAbort.signal,
+      signal: controller.signal,
     };
 
     // 执行上传
@@ -336,8 +343,10 @@ export function useWnObjUploader(
       console.error("Upload Result Fail:", e);
     }
 
-    // 上传完成后
-    _file.value = undefined;
+    // 上传完成后：仅最新一次上传清理 _file，避免已取消旧上传的迟到 settle 清掉新上传标记
+    if (lastAbort === controller) {
+      _file.value = undefined;
+    }
   }
 
   async function __load_by_obj_id(id: string) {
@@ -371,7 +380,7 @@ export function useWnObjUploader(
     }
   }
 
-  async function doRemoveFile() {
+  async function doRemoveFile(options?: WnObjRemoveFileOptions) {
     const can_remove = props.canRemoveFile ?? true;
     if (_obj.value && _obj.value.id) {
       const obj = { ..._obj.value };
@@ -379,7 +388,11 @@ export function useWnObjUploader(
       // 可以的话就真删
       if (can_remove) {
         _progress.value = _.random(0, 0.8, true);
-        await Walnut.exec(`rm 'id:${obj.id}'`);
+        if (options?.strict) {
+          await Walnut.exec(`rm 'id:${obj.id}'`, { strict: true });
+        } else {
+          await Walnut.exec(`rm 'id:${obj.id}'`);
+        }
         del_ok = true;
         _progress.value = 1;
       }
