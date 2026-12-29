@@ -32,7 +32,7 @@ status: done
 
 ## view · 冲突与 Hub
 
-- [WnConflictView](view/conflict/wn-conflict-view.md)：本地、远端与基线差异的冲突视图。
+- [WnConflictView](view/conflict/wn-conflict-view.md)：展示本地值、远端值及双方差异类型的冲突视图。
 - [WnHubAvatar](view/hub/wn-hub-avatar.md)：Hub 用户头像与会话入口。
 - [WnHubFoot](view/hub/wn-hub-foot.md)：Hub 底部状态与提示区。
 - [WnHubSession](view/hub/wn-hub-session.md)：Hub 会话操作区。
@@ -54,7 +54,7 @@ status: done
 ## view · RDS 与其他
 
 - [WnRdsBrowser](view/rds/wn-rds-browser.md)：RDS 数据浏览与编辑视图。
-- [WnCmdRunner](view/misc/wn-cmd-runner.md)：Walnut 命令输入与执行视图。
+- [WnCmdRunner](view/misc/wn-cmd-runner.md)：Walnut 命令执行与输出视图。
 - [WnSignin](view/misc/wn-signin.md)：登录表单；注册名为 `WnSignin`。
 
 ## 页面状态
