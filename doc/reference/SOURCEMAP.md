@@ -85,6 +85,8 @@ status: done
 | `src/lib/_store/edit/use-local-list-edit.ts` | [本地编辑与内容](50.stores/local-edit.md) |
 | `src/lib/_store/edit/use-local-meta-edit.ts` | [本地编辑与内容](50.stores/local-edit.md) |
 | `src/lib/_store/use-obj-content.store.ts` | [本地编辑与内容](50.stores/local-edit.md)、[对象模型](10.concepts/04-obj-model.md) |
+| `src/lib/_store/use-obj-meta.store.ts` | [GUI 与辅助 stores](50.stores/gui-and-utils.md) |
+| `src/lib/_store/edit/use-obj-edit.ts` | [GUI 与辅助 stores](50.stores/gui-and-utils.md) |
 | `src/lib/_store/use-sidebar.store.ts` | [GUI 与辅助 stores](50.stores/gui-and-utils.md) |
 | `src/lib/_store/use-gui-view-measure.store.ts` | [GUI 与辅助 stores](50.stores/gui-and-utils.md) |
 | `src/lib/_store/use-entity-id.store.ts` | [GUI 与辅助 stores](50.stores/gui-and-utils.md) |
