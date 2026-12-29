@@ -16,7 +16,7 @@ status: done
 | 入门 | 安装、应用引导、服务初始化与第一个组件 | [`00.start-here/`](00.start-here/README.md) |
 | 概念机制 | 分层、注册、会话、对象模型与数据流 | [`10.concepts/`](10.concepts/README.md) |
 | core | `Walnut` 服务单例、路径和字典适配 | [`20.core/`](20.core/README.md) |
-| 组件 | 当前 26 个注册组件的分类手册 | [`30.components/`](30.components/README.md) |
+| 组件 | 当前 28 个默认注册组件（6 组）的分类手册 | [`30.components/`](30.components/README.md) |
 | features | 对象、SQLX、上传和全局状态 composable | [`40.features/`](40.features/README.md) |
 | stores | 会话、标准对象、RDS、本地编辑与 GUI 状态 | [`50.stores/`](50.stores/README.md) |
 | 开发规范 | 源码布局、新增组件和文档同步 | [`101.dev/`](101.dev/README.md) |

@@ -5,7 +5,7 @@
 ## 能力分层
 
 - **core**：`Walnut` 服务单例、命令执行、对象路径、字典、主题与 ID 工具。
-- **components**：对象浏览/查看/编辑、上传、登录、Hub、RDS 等 26 个注册组件。
+- **components**：对象浏览/查看/编辑、上传、登录、Hub、面包屑、OTP、RDS 等 28 个默认注册组件（6 组）。
 - **features**：`useWnObj`、`useSqlx`、上传与全局状态等可复用数据逻辑。
 - **stores**：会话、标准对象列表、RDS 列表、本地编辑与界面状态。
 - **types**：`WnObj`、`ServerConfig`、查询、上传和 store 等 TypeScript 契约。
@@ -80,7 +80,7 @@ Walnut.init({
 - 写作规范：[`doc/skill/write-ti-walnut-doc.skill.md`](./doc/skill/write-ti-walnut-doc.skill.md)
 
 ```bash
-# 检查 front-matter、索引覆盖、相对链接与源码路径
+# 检查 front-matter、索引与关键词、组件反向覆盖、相对/跨库链接与源码路径
 npm run docs:check
 
 # 需要本机已安装 www-gen-site；输出到 dist/ti-walnut-www
