@@ -42,7 +42,7 @@ status: done
 | `src/lib/input/obj-title/` | [WnObjTitle](30.components/input/wn-obj-title.md) |
 | `src/lib/input/obj-upload-bar/` | [WnObjUploadBar](30.components/input/wn-obj-upload-bar.md) |
 | `src/lib/input/obj-upload-tile/` | [WnObjUploadTile](30.components/input/wn-obj-upload-tile.md) |
-| `src/lib/shelf/lazy-proxy/` | [WnLazzyProxy](30.components/shelf/wn-lazzy-proxy.md) |
+| `src/lib/shelf/lazy-proxy/` | [WnLazyProxy](30.components/shelf/wn-lazzy-proxy.md) |
 | `src/lib/tile/obj-thumb/` | [WnObjThumb](30.components/tile/wn-obj-thumb.md) |
 | `src/lib/view/conflict/` | [WnConflictView](30.components/view/conflict/wn-conflict-view.md) |
 | `src/lib/view/hub/hub-avatar/` | [WnHubAvatar](30.components/view/hub/wn-hub-avatar.md) |

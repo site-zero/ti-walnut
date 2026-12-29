@@ -17,7 +17,7 @@ const WnConflictViewInfo: TiComInfo = {
   },
   com: WnConflictView,
   install: (app: App) => {
-    app.component(COM_TYPE, WnConflictViewInfo);
+    app.component(COM_TYPE, WnConflictView);
   },
   defaultProps: "",
   exampleProps: [],

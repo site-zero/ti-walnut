@@ -24,7 +24,7 @@ const WnObjWallInfo: TiComInfo = {
   },
   com: WnObjWall,
   install: (app: App) => {
-    app.component(COM_TYPE, WnObjWallInfo);
+    app.component(COM_TYPE, WnObjWall);
   },
   defaultProps: "",
   exampleProps: [],

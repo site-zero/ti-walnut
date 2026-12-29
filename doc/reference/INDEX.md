@@ -51,7 +51,7 @@ status: done
 
 ### shelf 与 tile
 
-- [WnLazzyProxy](30.components/shelf/wn-lazzy-proxy.md)：懒加载代理容器登记页。
+- [WnLazyProxy](30.components/shelf/wn-lazzy-proxy.md)：懒加载代理容器（兼容旧名 WnLazzyProxy）。
 - [WnObjThumb](30.components/tile/wn-obj-thumb.md)：对象缩略卡片登记页。
 
 ### view · 冲突与 Hub

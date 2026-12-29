@@ -24,7 +24,7 @@ Ti Walnut 组件既要在 Vue 模板中使用，也要能被 TiJS 的 schema 动
 
 ## 关键细节
 
-- 模板名以 `COM_TYPE` / `WnXxxInfo.name` 为准，不从文件名猜测。例如登录组件注册为 `WnSignin`，懒代理注册为 `WnLazzyProxy`。
+- 模板名以 `COM_TYPE` / `WnXxxInfo.name` 为准，不从文件名猜测。例如登录组件注册为 `WnSignin`；懒代理推荐规范名 `WnLazyProxy`（schema `comType` 与全局标签一致），旧拼写 `WnLazzyProxy` 作为兼容别名仍可解析。
 - 文档目录按源码目录分类；`TiComRace` 是组件注册元数据，两者可能不同。
 - `WnSky` 有组件索引，但不在 `src/lib/index.ts` 汇总的默认组件集中；组件总目录只统计当前默认注册的 26 个组件。
 - 修改注册名会影响模板与 schema，应同时检查分类索引、组件文档和调用方。

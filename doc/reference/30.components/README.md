@@ -24,7 +24,7 @@ status: done
 
 ## shelf · 容器
 
-- [WnLazzyProxy](shelf/wn-lazzy-proxy.md)（`SHELF`）：按条件延迟加载内容的代理容器；注册名保留 `Lazzy` 拼写。
+- [WnLazyProxy](shelf/wn-lazzy-proxy.md)（`SHELF`）：按条件延迟加载内容的代理容器；规范名 `WnLazyProxy`，兼容旧拼写 `WnLazzyProxy`。
 
 ## tile · 小片
 
