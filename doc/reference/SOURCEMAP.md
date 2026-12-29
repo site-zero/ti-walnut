@@ -12,7 +12,7 @@ status: done
 
 | 源码路径 | 文档 |
 | --- | --- |
-| `index.d.ts` | [参考手册](README.md)、[源码布局](101.dev/01-source-layout.md) |
+| `index.d.ts`、`src/index.ts` | [参考手册](README.md)、[源码布局](101.dev/01-source-layout.md)、[快速上手](00.start-here/01-getting-started.md) |
 | `src/core/index.ts`、`src/core/wn.ts` | [Core 分区](20.core/README.md)、[架构分层](10.concepts/01-architecture.md) |
 | `src/lib/index.ts` | [组件注册](10.concepts/02-component-registration.md)、[快速上手](00.start-here/01-getting-started.md) |
 | `src/lib/_features/index.ts` | [Features 分区](40.features/README.md) |
@@ -98,4 +98,4 @@ status: done
 | `scripts/check-docs.mjs` | [文档维护与验收](101.dev/03-documentation.md) |
 | `doc/www-gen-site.json5` | [文档维护与验收](101.dev/03-documentation.md) |
 | `doc/skill/write-ti-walnut-doc.skill.md` | [开发者参考手册](101.dev/README.md) |
-| `package.json`、`vite.config.ts`、`tsconfig.json` | [开发者参考手册](101.dev/README.md) |
+| `package.json`、`vite.config.ts`、`tsconfig.json`、`tsconfig.build.json`、`scripts/finalize-dist.mjs`、`scripts/check-pack.mjs` | [开发者参考手册](101.dev/README.md)、[仓库源码布局](101.dev/01-source-layout.md) |

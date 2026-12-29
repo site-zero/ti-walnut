@@ -1,6 +1,6 @@
 {
   "name": "@site0/ti-walnut",
-  "version": "1.4.26",
+  "version": "1.4.27",
   "description": "Walnut GUI base on Tijs",
   "repository": {
     "type": "git",
@@ -19,26 +19,45 @@
   "type": "module",
   "main": "./dist/ti-walnut.umd.cjs",
   "module": "./dist/ti-walnut.js",
+  "types": "./types/index.d.ts",
   "files": [
-    "index.d.ts",
+    "types",
     "dist",
     "assets"
   ],
   "exports": {
     ".": {
-      "import": "./index.d.ts",
-      "require": "./dist/ti-walnut.umd.js",
-      "types": "./index.d.ts"
-    }
+      "types": "./types/index.d.ts",
+      "import": "./dist/ti-walnut.es.js",
+      "require": "./dist/ti-walnut.umd.cjs",
+      "default": "./dist/ti-walnut.es.js"
+    },
+    "./package.json": "./package.json",
+    "./index.d.ts": "./types/index.d.ts",
+    "./style.css": "./dist/style.css",
+    "./types/*.d.ts": "./types/*.d.ts",
+    "./types/*": "./types/*.d.ts",
+    "./dist/ti-walnut.es.js": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/ti-walnut.es.js",
+      "default": "./dist/ti-walnut.es.js"
+    },
+    "./dist/ti-walnut.js": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/ti-walnut.es.js",
+      "default": "./dist/ti-walnut.es.js"
+    },
+    "./dist/*": "./dist/*"
   },
   "imports": {
     "#assets/*": "./src/assets/*"
   },
   "scripts": {
-    "build": "vue-tsc && vite build",
+    "build": "node scripts/check-pack.mjs --precheck && vue-tsc --noEmit && vite build && node scripts/check-pack.mjs --clean-types && vue-tsc -p tsconfig.build.json && node scripts/finalize-dist.mjs",
     "test": "vitest --silent=false",
     "docs:check": "node scripts/check-docs.mjs",
-    "docs:build": "www-gen-site doc"
+    "docs:build": "www-gen-site doc",
+    "pack:check": "node scripts/check-pack.mjs"
   },
   "dependencies": {
     "@types/crypto-js": "^4.1.2",

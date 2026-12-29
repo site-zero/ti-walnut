@@ -14,8 +14,8 @@ status: done
 
 ## 00.start-here 入门
 
-- [入门导引](00.start-here/README.md)：初始化和第一个组件的阅读顺序。
-- [快速上手](00.start-here/01-getting-started.md)：安装、`main.ts`、服务配置、登录与对象浏览器。
+- [入门导引](00.start-here/README.md)：ESM 导入副作用、标准字段/列初始化、样式与第一个组件的阅读顺序。
+- [快速上手](00.start-here/01-getting-started.md)：安装、Walnut CSS 与 TiJS Sass 样式、标准字段/列初始化 `main.ts`、服务配置与对象浏览器 smoke。
 
 ## 10.concepts 概念机制
 
@@ -103,7 +103,7 @@ status: done
 
 ## 101.dev 开发规范
 
-- [开发者参考手册](101.dev/README.md)：工程流程与常用命令。
+- [开发者参考手册](101.dev/README.md)：工程流程、构建产物与 pack:check 等常用命令。
 - [仓库源码布局](101.dev/01-source-layout.md)：包入口、分层和组件目录组成。
 - [新增一个组件](101.dev/02-add-component.md)：类型、视图、注册、导出、文档与验证。
 - [文档维护与验收](101.dev/03-documentation.md)：状态、索引、自动检查与站点构建。
