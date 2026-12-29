@@ -26,10 +26,7 @@
   const _api = useWnObjViewer(props, emit);
   //-----------------------------------------------------
   const EmptyRoadblock = computed(() => {
-    return {
-      icon: "fas-arrow-left",
-      text: "i18n:nil-detail",
-    };
+    return props.emptyRoadblock;
   });
   //-----------------------------------------------------
   const GUILayout = computed(() => useObjViewerLayout(props, _api));
