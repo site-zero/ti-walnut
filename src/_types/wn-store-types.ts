@@ -82,6 +82,13 @@ export type WnExecOptions = {
    *         bearAbort 下的中止也 reject（避免把未保存误判成功）
    */
   strict?: boolean;
+
+  /**
+   * 命令响应带 :MACRO:change_session 宏时，是否等待会话切换 handler 完成后再让 exec 落定。
+   * 默认 false（legacy）：exec 在宏 handler 启动后即继续返回，不等 switchSession HTTP 完成；
+   * true：processMOC await change_session handler，handler 完成（或异常落定）后才返回 exec。
+   */
+  awaitChangeSession?: boolean;
 };
 
 export type WnLoadOptions = {

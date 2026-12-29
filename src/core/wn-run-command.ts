@@ -152,10 +152,18 @@ export async function wnRunCommand(
   try {
     resp = await fetch(url, init);
 
-    // 直接给了一个 401 ，那么就需要重新登录了，我需要主动刷新一下页面
+    // 401：同步完成票据与响应式会话清理；默认仍 resolved undefined，strict 抛 WnCommandHttpError
     if (resp.status == 401) {
-      // 清空本地票据（由调用方注入，如 wn-server.exec 里置 undefined）
-      options.clearTicket?.();
+      try {
+        options.clearTicket?.();
+      } catch (e) {
+        console.warn("401 clearTicket fail:", e);
+      }
+      try {
+        session.resetSession();
+      } catch (e) {
+        console.warn("401 resetSession fail:", e);
+      }
       if (options.strict) {
         const raw401 = await resp.text().catch(() => "");
         const err = new WnCommandHttpError("HTTP 401 Unauthorized", {
@@ -178,7 +186,7 @@ export async function wnRunCommand(
       str = results[0];
       // 挨个处理服务器宏
       for (let i = 1; i < results.length; i++) {
-        await processMOC(results[i]);
+        await processMOC(results[i], options.awaitChangeSession ?? false);
       }
     }
   } catch (reason) {
@@ -335,7 +343,7 @@ export async function wnRunCommand(
  *
  * @param input 输入服务器处理宏
  */
-async function processMOC(input: string) {
+async function processMOC(input: string, awaitChangeSession = false) {
   // 分析宏，得到宏名称
   let pos = input.indexOf("\n");
   if (pos <= 0) {
@@ -368,6 +376,13 @@ async function processMOC(input: string) {
   let fn = fnSet[head];
   if (fn) {
     const session = useSessionStore();
-    fn(session, body);
+    const p = Promise.resolve(fn(session, body));
+    if (awaitChangeSession && head === ":MACRO:change_session") {
+      await p;
+    } else {
+      p.catch((err) => {
+        console.error(`processMOC ${head} handler fail:`, err);
+      });
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { normalizeFullPath } from "./wn-util";
+import { normalizeFullPath, safeObjForCmdArg } from "./wn-util";
 
 // 使用 TiJS 的真实运行时，避免源码总入口的组件循环依赖。
 vi.mock("@site0/tijs", () =>
@@ -93,4 +93,39 @@ describe("normalizeFullPath", () => {
       ).toThrow("Empty path 'id:' is not allowed");
     }
   );
+});
+
+describe("safeObjForCmdArg falsy 与字符串清理", () => {
+  it("所有 falsy 输入原值原类型返回", () => {
+    for (const input of [0, -0, false, "", null, undefined, NaN]) {
+      const ret = safeObjForCmdArg(input);
+      expect(Object.is(ret, input)).toBe(true);
+    }
+    expect(typeof safeObjForCmdArg(0)).toBe("number");
+    expect(typeof safeObjForCmdArg(false)).toBe("boolean");
+    expect(Number.isNaN(safeObjForCmdArg(NaN))).toBe(true);
+  });
+
+  it("数组逐元素递归生成新数组并保留 falsy 叶子类型", () => {
+    const input = [0, false, "", null, undefined, "a'b\";c"];
+    const ret = safeObjForCmdArg(input);
+    expect(Array.isArray(ret)).toBe(true);
+    expect(ret).not.toBe(input);
+    expect(Object.is(ret[0], 0)).toBe(true);
+    expect(ret[1]).toBe(false);
+    expect(ret[2]).toBe("");
+    expect(ret[3]).toBeNull();
+    expect(ret[4]).toBeUndefined();
+    expect(ret[5]).toBe("abc");
+  });
+
+  it("纯对象逐键递归生成新对象，truthy 非字符串转字符串并清理引号分号", () => {
+    const input = { a: 0, b: false, c: "x'y\"z;", nested: { v: null } };
+    const ret = safeObjForCmdArg(input);
+    expect(ret).not.toBe(input);
+    expect(ret).toEqual({ a: 0, b: false, c: "xyz", nested: { v: null } });
+    expect(safeObjForCmdArg(true)).toBe("true");
+    expect(safeObjForCmdArg(42)).toBe("42");
+    expect(typeof safeObjForCmdArg(true)).toBe("string");
+  });
 });

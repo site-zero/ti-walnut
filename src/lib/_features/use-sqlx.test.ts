@@ -190,3 +190,108 @@ describe("useSqlx legacy snapshots, strict option and join helpers", () => {
     expect(alertErrorMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("useSqlx 查询族 strict 可选尾参透传（W-SERVER）", () => {
+  beforeEach(() => {
+    execMock.mockReset();
+    execMock.mockResolvedValue([]);
+    alertErrorMock.mockReset();
+    alertErrorMock.mockImplementation(async (_t: string, _c: any, r: any) => {
+      throw r;
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("query/select/fetch 默认与 strict:false 传精确 { input, as:'json' }（无 strict 键），strict:true 才透传", async () => {
+    const sqlx = useSqlx("__test_query_strict_forward__");
+
+    await sqlx.query("t.q", { filter: {} } as any);
+    await sqlx.query("t.q", { filter: {} } as any, { strict: false });
+    expect(execMock.mock.calls[0][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+    });
+    expect(execMock.mock.calls[1][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+    });
+
+    await sqlx.query("t.q", { filter: {} } as any, { strict: true });
+    expect(execMock.mock.calls[2][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+      strict: true,
+    });
+
+    await sqlx.select("t.q", {});
+    await sqlx.select("t.q", {}, { strict: true });
+    expect(execMock.mock.calls[3][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+    });
+    expect(execMock.mock.calls[4][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+      strict: true,
+    });
+
+    await sqlx.fetch("t.q", {} as any);
+    await sqlx.fetch("t.q", {} as any, { strict: true });
+    expect(execMock.mock.calls[5][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+    });
+    expect(execMock.mock.calls[6][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+      strict: true,
+    });
+  });
+
+  it("count 第 4 参 strict 独立透传：默认/countKey 位置兼容且无 strict 键，strict:true 透传并 reject 非数组", async () => {
+    const sqlx = useSqlx("__test_count_strict_forward__");
+
+    await sqlx.count("t.c", {} as any);
+    await sqlx.count("t.c", {} as any, "cnt");
+    await sqlx.count("t.c", {} as any, "cnt", { strict: false });
+    expect(execMock.mock.calls[0][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+    });
+    expect(execMock.mock.calls[1][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+    });
+    expect(execMock.mock.calls[2][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+    });
+
+    // strict 透传 + 非数组 strict 保护
+    execMock.mockReset();
+    execMock.mockResolvedValueOnce([{ cnt: 3 }]);
+    await expect(
+      sqlx.count("t.c", {} as any, "cnt", { strict: true })
+    ).resolves.toBe(3);
+    expect(execMock.mock.calls[0][1]).toEqual({
+      input: expect.any(String),
+      as: "json",
+      strict: true,
+    });
+
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    execMock.mockResolvedValueOnce({ ok: false });
+    await expect(
+      sqlx.count("t.c", {} as any, "total", { strict: true })
+    ).rejects.toBeInstanceOf(Error);
+
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    execMock.mockResolvedValueOnce({ ok: false });
+    await expect(
+      sqlx.query("t.q", { filter: {} }, { strict: true })
+    ).rejects.toBeInstanceOf(Error);
+  });
+});
