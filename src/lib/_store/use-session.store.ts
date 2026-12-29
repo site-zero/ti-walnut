@@ -1,8 +1,8 @@
 import {
+  getGlobalStatus,
   SignInForm,
   toWnRoles,
   toWnUserRace,
-  useGlobalStatus,
   WnRole,
   WnUserRace,
 } from "@site0/ti-walnut";
@@ -179,11 +179,11 @@ export function useSessionStore() {
    *
    * **设计动机**：
    * - 提供统一的登录入口，封装与 Walnut 服务器的交互逻辑，简化调用。
-   * - 支持异步处理并通过 `useGlobalStatus` 显示处理状态，提升用户体验。
+   * - 支持异步处理并通过 `getGlobalStatus()`（不触发 autoReset）显示处理状态，提升用户体验。
    * - 允许开发者在登录后执行自定义操作，例如跳转页面或加载数据。
    */
   async function signIn(info: SignInForm, afterOk: () => Promise<void>) {
-    const _gl_sta = useGlobalStatus();
+    const _gl_sta = getGlobalStatus();
     try {
       _gl_sta.setProcessing("正在执行登录");
       let re = await Walnut.signInToDomain(info);
@@ -206,23 +206,23 @@ export function useSessionStore() {
   }
 
   /**
-   * 重置会话状态到未登录状态。
+   * 重置会话状态到未登录状态（同步执行，返回 void）。
    *
    * **功能**：
-   * - 清空会话相关数据，包括 ticket、用户信息、环境变量等。
+   * - 清空全部会话身份字段（ticket/parentTicket/childTicket/me/env/loginAt/expireAt/
+   *   homePath/theme/lang/loginName/userId/mainGroup/mainRole/errCode/timezone）并移除
+   *   `<body>` 的 `session-ticket` 属性。
+   * - 默认同时调用 `Walnut.saveTicketToLocal(undefined)` 清除服务层内存 `_ticket` 与
+   *   `TiStore.local` 的 `"Walnut-Ticket"`（不影响其他本地存储键）。
    *
    * **参数**：
-   * - 无。
-   *
-   * **返回值**：
-   * - 无。
-   *
-   * **设计动机**：
-   * - 用于在会话失效（如登录失败、会话过期）时快速清除状态。
-   * - 确保应用程序在异常情况下恢复到初始状态，提示用户重新登录。
+   * - `options?: { keepCoreTicket?: boolean }`：传 `{ keepCoreTicket: true }` 时只重置
+   *   响应式 `SE` 与 body 属性，保留 core `_ticket` 与 local 持久票据。
    */
-  function resetSession() {
+  function resetSession(options?: { keepCoreTicket?: boolean }): void {
     SE.ticket = undefined;
+    SE.parentTicket = undefined;
+    SE.childTicket = undefined;
     SE.me = undefined;
     SE.env = {};
     SE.loginAt = undefined;
@@ -230,7 +230,22 @@ export function useSessionStore() {
     SE.homePath = undefined;
     SE.theme = undefined;
     SE.lang = undefined;
-    document.body.removeAttribute("session-ticket");
+    SE.loginName = undefined;
+    SE.userId = undefined;
+    SE.mainGroup = undefined;
+    SE.mainRole = undefined;
+    SE.errCode = undefined;
+    SE.timezone = "GMT+8";
+    if (typeof document !== "undefined") {
+      document.body?.removeAttribute("session-ticket");
+    }
+    if (options?.keepCoreTicket !== true) {
+      try {
+        Walnut.saveTicketToLocal(undefined);
+      } catch (e) {
+        console.warn("resetSession clear core ticket fail:", e);
+      }
+    }
   }
 
   /**
@@ -308,7 +323,7 @@ export function useSessionStore() {
    * - 在失败时重置状态以便使用者可以有契机提示用户登录，增强安全性和一致性。
    */
   async function reload(afterOk: () => Promise<void>) {
-    const status = useGlobalStatus();
+    const status = getGlobalStatus();
     try {
       status.setData({ appLoading: true });
       let re = await Walnut.fetchMySession();

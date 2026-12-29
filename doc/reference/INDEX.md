@@ -22,14 +22,14 @@ status: done
 - [核心概念机制](10.concepts/README.md)：共同地基与篇目导航。
 - [架构分层](10.concepts/01-architecture.md)：core、features、stores、components 的数据流。
 - [组件注册模型](10.concepts/02-component-registration.md)：导入副作用、注册名与目录分类。
-- [服务与会话](10.concepts/03-server-session.md)：服务单例、票据和共享会话。
+- [服务与会话](10.concepts/03-server-session.md)：服务单例、票据三层清理与 401 处理、change_session 宏时序与共享会话。
 - [Walnut 对象模型](10.concepts/04-obj-model.md)：元数据、内容、路径和指纹。
 - [数据 store 模型](10.concepts/05-data-stores.md)：远端快照、本地草稿和冲突。
 
 ## 20.core 服务与工具
 
 - [Core 服务与工具](20.core/README.md)：core 分区导航。
-- [Walnut 服务单例](20.core/10-walnut-server.md)：配置、请求、命令、内容和上传 API。
+- [Walnut 服务单例](20.core/10-walnut-server.md)：配置、请求头合并、命令 legacy/strict 与 401 清理、上传与取消 API。
 - [对象与命令工具](20.core/20-wn-util.md)：路径拼接与 `normalizeFullPath` 环境展开、参数、图标、指纹与内容判断。
 - [Walnut 字典适配](20.core/30-wn-dict.md)：命令和资源接入 TiJS 字典。
 
@@ -85,7 +85,7 @@ status: done
 
 - [Features 分区导航](40.features/README.md)：composable 能力总览。
 - [useWnObj](40.features/use-wn-obj.md)：对象 CRUD、查询、祖先路径与内容读写。
-- [useSqlx](40.features/use-sqlx.md)：SQLX 查询、计数、执行与 DAO 缓存。
+- [useSqlx](40.features/use-sqlx.md)：SQLX 查询、计数、执行、DAO 缓存、legacy/strict 错误矩阵与变更合并辅助函数。
 - [useWnObjUploader](40.features/use-wn-obj-uploader.md)：对象选择、上传、删除与值转换。
 - [useUploadName](40.features/use-upload-name.md)：按时间与会话生成上传名。
 - [useGlobalStatus](40.features/use-global-status.md)：应用级状态与单例重置规则。

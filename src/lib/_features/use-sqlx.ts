@@ -17,6 +17,15 @@ const debug = false;
 
 export type SqlXApi = ReturnType<typeof defineSqlx>;
 
+/**
+ * SQLX 查询族（query/select/fetch/count）的可选 strict 选项（默认 false 保持 legacy）。
+ * `strict: true` 时透传给底层 `Walnut.exec`，非 2xx/401/默认中止向上 reject，
+ * 且 HTTP 200 返回非数组结果时由查询层 reject Error 而非当作空集/`-1` 返回。
+ */
+export type SqlQueryStrictOptions = {
+  strict?: boolean;
+};
+
 const _SQLX = new Map<string, SqlXApi>();
 
 /**
@@ -50,10 +59,11 @@ export function defineSqlx(daoName?: string) {
    */
   async function fetch(
     sql: string,
-    filter: QueryFilter
+    filter: QueryFilter,
+    options?: SqlQueryStrictOptions
   ): Promise<SqlResult | undefined> {
     // 执行查询
-    let list = await __query(sql, filter);
+    let list = await __query(sql, filter, options);
 
     // 处理结果
     if (_.isArray(list)) {
@@ -72,7 +82,8 @@ export function defineSqlx(daoName?: string) {
   }
   async function __query(
     sql: string | ((q: Vars) => string),
-    q: Vars
+    q: Vars,
+    options?: SqlQueryStrictOptions
   ): Promise<SqlResult[]> {
     try {
       // zozoh@20260520 原来设计的是所有 null 值需要显示的声明 '<null>'
@@ -90,11 +101,21 @@ export function defineSqlx(daoName?: string) {
       let cmdText = cmds.join(" ");
       if (debug) console.log(cmdText, q);
 
-      // 执行查询
-      let list = await Walnut.exec(cmdText, { input: qstr, as: "json" });
+      // 执行查询（默认精确传 { input, as: "json" }，不带 strict 键）
+      let list = await Walnut.exec(
+        cmdText,
+        options?.strict
+          ? { input: qstr, as: "json", strict: true }
+          : { input: qstr, as: "json" }
+      );
 
       // 错误
       if (!_.isArray(list)) {
+        if (options?.strict) {
+          const err = new Error("SQLX: expected array result in strict mode");
+          (err as any).result = list;
+          throw err;
+        }
         return [];
       }
 
@@ -116,7 +137,8 @@ export function defineSqlx(daoName?: string) {
    */
   async function query(
     sql: string | ((q: Vars) => string),
-    query: SqlQuery
+    query: SqlQuery,
+    options?: SqlQueryStrictOptions
   ): Promise<SqlResult[]> {
     // 准备查询上下文
     let q = {
@@ -132,7 +154,7 @@ export function defineSqlx(daoName?: string) {
       q.columns = _.concat(query.columns).join(",");
     }
 
-    return await __query(sql, q);
+    return await __query(sql, q, options);
   }
 
   /**
@@ -143,11 +165,12 @@ export function defineSqlx(daoName?: string) {
    * @returns 查询结果
    */
   async function select(
-    sql: string | (() => string),
-    q: Vars
+    sql: string | ((q: Vars) => string),
+    q: Vars,
+    options?: SqlQueryStrictOptions
   ): Promise<SqlResult[]> {
     // 准备查询上下文
-    return await __query(sql, q);
+    return await __query(sql, q, options);
   }
 
   /**
@@ -161,7 +184,8 @@ export function defineSqlx(daoName?: string) {
   async function count(
     sql: string | ((q: Vars) => string),
     filter: QueryFilter,
-    countKey: string = "total"
+    countKey: string = "total",
+    options?: SqlQueryStrictOptions
   ): Promise<number> {
     try {
       // zozoh@20260520 原来设计的是所有 null 值需要显示的声明 '<null>'
@@ -179,11 +203,23 @@ export function defineSqlx(daoName?: string) {
       let cmdText = cmds.join(" ");
       if (debug) console.log(cmdText, filter);
 
-      // 执行查询
-      let list = await Walnut.exec(cmdText, { input: qstr, as: "json" });
+      // 执行查询（默认精确传 { input, as: "json" }，不带 strict 键）
+      let list = await Walnut.exec(
+        cmdText,
+        options?.strict
+          ? { input: qstr, as: "json", strict: true }
+          : { input: qstr, as: "json" }
+      );
 
       // 错误
       if (!_.isArray(list)) {
+        if (options?.strict) {
+          const err = new Error(
+            "SQLX: expected array result in strict mode for count"
+          );
+          (err as any).result = list;
+          throw err;
+        }
         return -1;
       }
 

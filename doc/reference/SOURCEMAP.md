@@ -26,6 +26,7 @@ status: done
 | `src/core/wn-server.ts` | [Walnut 服务单例](20.core/10-walnut-server.md)、[服务与会话](10.concepts/03-server-session.md) |
 | `src/core/wn-run-command.ts` | [Walnut 服务单例](20.core/10-walnut-server.md)、[服务与会话](10.concepts/03-server-session.md) |
 | `src/_types/wn-server-config.ts` | [快速上手](00.start-here/01-getting-started.md)、[Walnut 字典适配](20.core/30-wn-dict.md) |
+| `src/_types/wn-store-types.ts` | [Walnut 服务单例](20.core/10-walnut-server.md)、[服务与会话](10.concepts/03-server-session.md)、[RDS stores](50.stores/rds.md) |
 | `src/core/wn-util.ts` | [对象与命令工具](20.core/20-wn-util.md)（含 `normalizeFullPath` 环境展开）、[对象模型](10.concepts/04-obj-model.md) |
 | `src/_types/wn-types.ts` | [对象模型](10.concepts/04-obj-model.md)、[对象与命令工具](20.core/20-wn-util.md) |
 | `src/core/wn-dict.ts` | [Walnut 字典适配](20.core/30-wn-dict.md) |

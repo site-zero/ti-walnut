@@ -48,7 +48,7 @@ npm run build
 npm run docs:check
 ```
 
-若增加了可独立验证的数据逻辑，同时补充并运行 Vitest 测试。当前仓库没有 `src/test/` 测试目录，新增测试时应同步更新本节与测试命令说明。
+若增加了可独立验证的数据逻辑，同时补充并运行 Vitest 测试。现有测试与源码同目录、命名为 `*.test.ts`（例如 `src/core/wn-util.test.ts`、`src/lib/_store/use-session.store.test.ts`），仓库没有独立的 src/test/ 测试目录，不要另建一套测试根目录。本地交互调试可用 `npm test`（Vitest 监听模式）；提交与自动化验收使用非监听命令 `npx vitest run`。
 
 ## 延伸阅读
 

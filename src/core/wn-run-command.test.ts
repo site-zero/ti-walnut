@@ -1,13 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isLegacyTransportResolved, wnRunCommand, WnCommandHttpError } from "./wn-run-command";
 
-const { alertErrorMock } = vi.hoisted(() => ({
-  alertErrorMock: vi.fn(),
-}));
+const { alertErrorMock, resetSessionMock, switchSessionMock, sessionData } = vi.hoisted(
+  () => ({
+    alertErrorMock: vi.fn(),
+    resetSessionMock: vi.fn(),
+    switchSessionMock: vi.fn(),
+    sessionData: { env: { PWD: "/home/demo/work" } as Record<string, any> },
+  })
+);
 
 vi.mock("@site0/ti-walnut", () => ({
   useSessionStore: () => ({
-    data: { env: { PWD: "/home/demo/work" } },
+    data: sessionData,
+    resetSession: resetSessionMock,
+    switchSession: switchSessionMock,
   }),
 }));
 
@@ -37,6 +44,9 @@ describe("wnRunCommand", () => {
     alertErrorMock.mockImplementation(async (_title: string, _cmd: any, reason: any) => {
       throw reason;
     });
+    resetSessionMock.mockReset();
+    switchSessionMock.mockReset();
+    sessionData.env = { PWD: "/home/demo/work" };
   });
 
   afterEach(() => {
@@ -141,6 +151,7 @@ describe("wnRunCommand", () => {
     ).resolves.toBeUndefined();
     expect(clearTicket).toHaveBeenCalledTimes(1);
     expect(alertErrorMock).not.toHaveBeenCalled();
+    expect(resetSessionMock).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -155,6 +166,9 @@ describe("wnRunCommand strict channel & legacy snapshots", () => {
     alertErrorMock.mockImplementation(async (_title: string, _cmd: any, reason: any) => {
       throw reason;
     });
+    resetSessionMock.mockReset();
+    switchSessionMock.mockReset();
+    sessionData.env = { PWD: "/home/demo/work" };
     unhandled.length = 0;
     process.on("unhandledRejection", onUnhandled);
   });
@@ -242,6 +256,7 @@ describe("wnRunCommand strict channel & legacy snapshots", () => {
     expect(isLegacyTransportResolved(err)).toBe(true);
     expect(clearTicket).toHaveBeenCalledTimes(1);
     expect(alertErrorMock).not.toHaveBeenCalled();
+    expect(resetSessionMock).toHaveBeenCalledTimes(1);
   });
 
   it("S5: strict 200 resolves JSON; default bearAbort abort rejects marked; network error rejects original reason", async () => {
@@ -297,5 +312,220 @@ describe("wnRunCommand strict channel & legacy snapshots", () => {
       (e) => e
     );
     expect(caught).toBe(netErr);
+  });
+});
+
+describe("wnRunCommand W-SERVER 401 与宏契约", () => {
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown) => {
+    unhandled.push(reason);
+  };
+
+  beforeEach(() => {
+    alertErrorMock.mockReset();
+    alertErrorMock.mockImplementation(async (_t: string, _c: any, r: any) => {
+      throw r;
+    });
+    resetSessionMock.mockReset();
+    resetSessionMock.mockImplementation(() => {});
+    switchSessionMock.mockReset();
+    sessionData.env = { PWD: "/home/demo/work" };
+    unhandled.length = 0;
+    process.on("unhandledRejection", onUnhandled);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(async () => {
+    await new Promise((r) => setTimeout(r, 20));
+    process.removeListener("unhandledRejection", onUnhandled);
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    expect(unhandled).toEqual([]);
+  });
+
+  it("RC-1: 401 legacy clearTicket 抛错仍执行 resetSession 并 resolved undefined，不弹窗不 reload", async () => {
+    mockResponse(401, "<html>401</html>");
+    const reloadSpy = vi.fn();
+    vi.stubGlobal("window", { location: { reload: reloadSpy } });
+    const clearTicket = vi.fn(() => {
+      throw new Error("user clearTicket boom");
+    });
+
+    await expect(
+      runCommand("o id:1", { as: "json", clearTicket })
+    ).resolves.toBeUndefined();
+    expect(clearTicket).toHaveBeenCalledTimes(1);
+    expect(resetSessionMock).toHaveBeenCalledTimes(1);
+    expect(alertErrorMock).not.toHaveBeenCalled();
+    expect(reloadSpy).not.toHaveBeenCalled();
+  });
+
+  it("RC-2: 401 strict resetSession 抛错仍 reject WnCommandHttpError(401, legacyTransportResolved)", async () => {
+    mockResponse(401, "<html>401</html>");
+    resetSessionMock.mockImplementationOnce(() => {
+      throw new Error("resetSession boom");
+    });
+
+    const err: any = await runCommand("o id:1", {
+      as: "json",
+      strict: true,
+    }).catch((e) => e);
+    expect(err).toBeInstanceOf(WnCommandHttpError);
+    expect(err.status).toBe(401);
+    expect(err.legacyTransportResolved).toBe(true);
+    expect(alertErrorMock).not.toHaveBeenCalled();
+  });
+
+  it("RC-3: change_session 默认同步 kickoff 但不等 switchSession 完成即 resolved 文本", async () => {
+    let release!: () => void;
+    const deferred = new Promise<void>((res) => {
+      release = res;
+    });
+    switchSessionMock.mockReturnValueOnce(deferred);
+    mockResponse(
+      200,
+      'hello\n<mos>:MACRO:change_session\n{"seid":"s2","exit":true,"old_seid":"s1"}'
+    );
+
+    const p = runCommand("cmd", { as: "text", mos: "<mos>" });
+    const ret = await p;
+    expect(ret).toBe("hello");
+    expect(switchSessionMock).toHaveBeenCalledTimes(1);
+    expect(switchSessionMock).toHaveBeenCalledWith("s2", true, "s1");
+    release();
+  });
+
+  it("RC-4: change_session 默认模式 handler reject 不产生游离 unhandledRejection 且 exec 按 legacy resolved", async () => {
+    const consoleErr = vi.spyOn(console, "error").mockImplementation(() => {});
+    switchSessionMock.mockRejectedValueOnce(new Error("chse boom"));
+    mockResponse(
+      200,
+      'hello\n<mos>:MACRO:change_session\n{"seid":"s2","exit":false,"old_seid":"s1"}'
+    );
+
+    await expect(runCommand("cmd", { as: "text", mos: "<mos>" })).resolves.toBe(
+      "hello"
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    expect(unhandled).toEqual([]);
+    expect(consoleErr).toHaveBeenCalled();
+
+    // 非法 JSON5 body 的 handler 异常同样被安全接住
+    switchSessionMock.mockClear();
+    consoleErr.mockClear();
+    mockResponse(200, "hello\n<mos>:MACRO:change_session\n{not-valid");
+    await expect(runCommand("cmd", { as: "text", mos: "<mos>" })).resolves.toBe(
+      "hello"
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    expect(unhandled).toEqual([]);
+    expect(consoleErr).toHaveBeenCalled();
+  });
+
+  it("RC-5: change_session 无 seid 时默认与 awaitChangeSession:true 均同步 resetSession 且不调 switchSession", async () => {
+    mockResponse(200, "bye\n<mos>:MACRO:change_session\n{}");
+    await expect(runCommand("cmd", { as: "text", mos: "<mos>" })).resolves.toBe(
+      "bye"
+    );
+    expect(resetSessionMock).toHaveBeenCalledTimes(1);
+    expect(switchSessionMock).not.toHaveBeenCalled();
+
+    mockResponse(200, "bye\n<mos>:MACRO:change_session\n{}");
+    await expect(
+      runCommand("cmd", { as: "text", mos: "<mos>", awaitChangeSession: true })
+    ).resolves.toBe("bye");
+    expect(resetSessionMock).toHaveBeenCalledTimes(2);
+    expect(switchSessionMock).not.toHaveBeenCalled();
+  });
+
+  it("RC-6: change_session awaitChangeSession:true 等 switchSession 完成才 resolved，reject 时向上 reject", async () => {
+    let release!: () => void;
+    const deferred = new Promise<void>((res) => {
+      release = res;
+    });
+    switchSessionMock.mockReturnValueOnce(deferred);
+    mockResponse(
+      200,
+      'hello\n<mos>:MACRO:change_session\n{"seid":"s2","exit":true,"old_seid":"s1"}'
+    );
+
+    let settled = false;
+    const p = runCommand("cmd", {
+      as: "text",
+      mos: "<mos>",
+      awaitChangeSession: true,
+    }).then((v) => {
+      settled = true;
+      return v;
+    });
+
+    await new Promise((r) => setTimeout(r, 20));
+    expect(settled).toBe(false);
+    expect(switchSessionMock).toHaveBeenCalledTimes(1);
+    release();
+    await expect(p).resolves.toBe("hello");
+
+    // opt-in 下 switchSession reject 向上抛（as:text 非 2xx? 此处 200 -> 外层 catch 网络分支 legacy await AlertError 后 throw reason）
+    const failErr = new Error("switch failed");
+    switchSessionMock.mockRejectedValueOnce(failErr);
+    mockResponse(
+      200,
+      'hello\n<mos>:MACRO:change_session\n{"seid":"s2"}'
+    );
+    await expect(
+      runCommand("cmd", {
+        as: "text",
+        mos: "<mos>",
+        awaitChangeSession: true,
+      })
+    ).rejects.toBe(failErr);
+  });
+
+  it("RC-7: update_envs 默认同步生效且非 2xx 也先处理宏（锁现状）", async () => {
+    mockResponse(
+      500,
+      'err-text\n<mos>:MACRO:update_envs\n{"PWD":"/new","HOME":"/h"}'
+    );
+    await expect(
+      runCommand("cmd", { as: "text", mos: "<mos>" })
+    ).rejects.toBe("err-text");
+    expect(sessionData.env).toEqual({ PWD: "/new", HOME: "/h" });
+    expect(alertErrorMock).toHaveBeenCalledTimes(1);
+    expect(alertErrorMock.mock.calls[0][0]).toBe("Fail To Process");
+  });
+
+  it("RC-8: 非 2xx JSON5（单引号/尾逗号）legacy resolved 解析对象，strict reject WnCommandHttpError 带 body 与 rawBody", async () => {
+    const raw = "{ok:false, msg:'x',}";
+    mockResponse(500, raw);
+    await expect(runCommand("cmd", { as: "json" })).resolves.toEqual({
+      ok: false,
+      msg: "x",
+    });
+    expect(alertErrorMock).not.toHaveBeenCalled();
+
+    mockResponse(500, raw);
+    const err: any = await runCommand("cmd", { as: "json", strict: true }).catch(
+      (e) => e
+    );
+    expect(err).toBeInstanceOf(WnCommandHttpError);
+    expect(err.body).toEqual({ ok: false, msg: "x" });
+    expect(err.rawBody).toBe(raw);
+    expect(err.legacyTransportResolved).toBe(true);
+  });
+
+  it("RC-9: 200 as:json 收到 e.* 文本时 legacy 与 strict 均弹 Fail To Parse JSON 后 reject SyntaxError", async () => {
+    for (const strict of [false, true]) {
+      alertErrorMock.mockClear();
+      mockResponse(200, "e.cmd.xxx : reason");
+      const err: any = await runCommand("cmd", {
+        as: "json",
+        strict,
+      }).catch((e) => e);
+      expect(err).toBeInstanceOf(SyntaxError);
+      expect(err.name).toBe("SyntaxError");
+      expect(alertErrorMock).toHaveBeenCalledTimes(1);
+      expect(alertErrorMock.mock.calls[0][0]).toBe("Fail To Parse JSON");
+    }
   });
 });
