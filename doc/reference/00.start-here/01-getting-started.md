@@ -100,7 +100,7 @@ Walnut.init({
 - **`apiPrefix`（`string`，可选）**：API 前缀；调用 `getApiUrl` 时必须已配置。
 - **`lang`（`I18nLang`，可选）**：合法值为 `"zh_cn"`、`"en_us"`、`"zh_hk"`、`"en_uk"`（下划线键）；内部 `I18n.toLangKey` 可兼容连字符输入，但 `ServerConfig.lang` 的 TypeScript 类型要求下划线键。
 - **`site` / `domain`（`string`，可选）**：登录站点和域配置。
-- **`i18n` / `dicts`（可选）**：服务端公共资源声明。
+- **`i18n` / `dicts`（可选）**：服务端公共资源声明。`dicts` 类型为 `string | string[]`（资源路径，非内联字典映射），`Walnut.init` 公共阶段只加载其中以 `load://` 开头的路径；资源 JSON5 格式、加载链与字典注册契约见 [Walnut 字典适配](../20.core/30-wn-dict.md)。
 
 ## 放置登录组件
 

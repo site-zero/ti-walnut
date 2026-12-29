@@ -13,7 +13,7 @@ status: done
 | 源码路径 | 文档 |
 | --- | --- |
 | `index.d.ts`、`src/index.ts` | [参考手册](README.md)、[源码布局](101.dev/01-source-layout.md)、[快速上手](00.start-here/01-getting-started.md) |
-| `src/core/index.ts`、`src/core/wn.ts` | [Core 分区](20.core/README.md)、[架构分层](10.concepts/01-architecture.md) |
+| `src/core/index.ts`、`src/core/wn.ts` | [Core 分区](20.core/README.md)、[架构分层](10.concepts/01-architecture.md)、[Walnut 字典适配](20.core/30-wn-dict.md)（`wn.ts` 再导出 `installWalnutDicts`） |
 | `src/lib/index.ts` | [组件注册](10.concepts/02-component-registration.md)、[快速上手](00.start-here/01-getting-started.md) |
 | `src/lib/_features/index.ts` | [Features 分区](40.features/README.md) |
 | `src/lib/_store/index.ts` | [Stores 分区](50.stores/README.md) |

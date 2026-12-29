@@ -31,7 +31,7 @@ status: done
 - [Core 服务与工具](20.core/README.md)：core 分区导航。
 - [Walnut 服务单例](20.core/10-walnut-server.md)：配置、请求头合并、命令 legacy/strict 与 401 清理、上传与取消 API。
 - [对象与命令工具](20.core/20-wn-util.md)：路径拼接与 `normalizeFullPath` 环境展开、参数、图标、指纹与内容判断。
-- [Walnut 字典适配](20.core/30-wn-dict.md)：命令和资源接入 TiJS 字典。
+- [Walnut 字典适配](20.core/30-wn-dict.md)：`installWalnutDicts` 包根导出、`Walnut.init` 字典资源加载链与静态/动态字典契约。
 
 ## 30.components 组件
 

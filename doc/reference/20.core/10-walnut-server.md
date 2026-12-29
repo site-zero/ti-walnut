@@ -20,7 +20,7 @@ import { Walnut } from "@site0/ti-walnut";
 
 - **`loadSettingFromDocument(doc, appVersion, appTitle)`**：从 `<body>` 属性读取应用和服务配置入口，并把 body 的 `session-ticket` 写入 `TiStore.local`（`Walnut-Ticket`）。
 - **`prepare()`**：加载远程 `server.config.json`，合并全局状态并调用 `init`。
-- **`init(conf)`**：保存 `ServerConfig`，初始化语言、字典和公共资源。
+- **`init(conf)`**：保存 `ServerConfig`，初始化语言、字典和公共资源（字典经 `loadDicts("public")` 加载 `dicts` 中的 `load://` 资源路径并解析安装，格式与动态/重复注册边界见 [Walnut 字典适配](30-wn-dict.md)）。
 - **`getConfig(key, dft?)`**：按 lodash 路径读取服务配置。
 - **`getAppStaticPath(path)`**：拼接应用静态资源路径。
 
