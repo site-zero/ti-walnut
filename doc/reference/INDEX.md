@@ -86,7 +86,7 @@ status: done
 - [Features 分区导航](40.features/README.md)：composable 能力总览。
 - [useWnObj](40.features/use-wn-obj.md)：对象 CRUD、查询、祖先路径与内容读写。
 - [useSqlx](40.features/use-sqlx.md)：SQLX 查询、计数、执行、DAO 缓存、legacy/strict 错误矩阵与变更合并辅助函数。
-- [useWnObjUploader](40.features/use-wn-obj-uploader.md)：对象选择、上传、删除与值转换。
+- [useWnObjUploader](40.features/use-wn-obj-uploader.md)：对象选择、上传、删除（canRemoveFile 与 onRemoveFile 顺序、legacy/strict rm）与值转换。
 - [useUploadName](40.features/use-upload-name.md)：按时间与会话生成上传名。
 - [useGlobalStatus](40.features/use-global-status.md)：应用级状态与单例重置规则。
 - [useThing](40.features/use-thing.md)：既有 Thing 数据集读取、创建和更新。
