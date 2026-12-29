@@ -146,7 +146,7 @@ async function onLogout() {
 
 ## view · 冲突与 Hub
 
-- [WnConflictView](view/conflict/wn-conflict-view.md)：本地、远端与基线差异的冲突视图。
+- [WnConflictView](view/conflict/wn-conflict-view.md)：展示本地值、远端值及双方差异类型的冲突视图。
 - [WnHubAvatar](view/hub/wn-hub-avatar.md)：用户身份图标与仅管理员可用的切换账号入口（无 `logout` 事件）。
 - [WnHubFoot](view/hub/wn-hub-foot.md)：底部状态栏；默认显示当前对象信息、视图与选择计数，支持自定义条目与提示。
 - [WnHubSession](view/hub/wn-hub-session.md)：会话徽章与操作菜单；退出只发 `logout` 意图，需宿主调用 `signOut()`。
@@ -168,7 +168,7 @@ async function onLogout() {
 ## view · RDS 与其他
 
 - [WnRdsBrowser](view/rds/wn-rds-browser.md)：RDS 数据浏览与编辑视图。
-- [WnCmdRunner](view/misc/wn-cmd-runner.md)：Walnut 命令输入与执行视图。
+- [WnCmdRunner](view/misc/wn-cmd-runner.md)：Walnut 命令执行与输出视图。
 - [WnSignin](view/misc/wn-signin.md)：登录表单；注册名为 `WnSignin`。
 
 ## 页面状态

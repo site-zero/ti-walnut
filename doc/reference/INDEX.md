@@ -39,8 +39,8 @@ status: done
 
 ### edit
 
-- [WnSetupTheme](30.components/edit/wn-setup-theme.md)：主题设置编辑器登记页。
-- [WnSliderEditor](30.components/edit/wn-slider-editor.md)：幻灯片编辑器登记页。
+- [WnSetupTheme](30.components/edit/wn-setup-theme.md)：主题设置编辑器最小契约：value 默认、change 载荷与 autoPreview 换肤边界。
+- [WnSliderEditor](30.components/edit/wn-slider-editor.md)：幻灯片编辑器最小契约：必填 upload、valueType 序列化与上传后 change 边界。
 
 ### input
 
@@ -52,11 +52,11 @@ status: done
 ### shelf 与 tile
 
 - [WnLazyProxy](30.components/shelf/wn-lazzy-proxy.md)：懒加载代理容器（兼容旧名 WnLazzyProxy）。
-- [WnObjThumb](30.components/tile/wn-obj-thumb.md)：对象缩略卡片登记页。
+- [WnObjThumb](30.components/tile/wn-obj-thumb.md)：对象缩略卡片最小契约：文本后缀规则、默认字号/内边距与图标回调顺序。
 
 ### view · 冲突与 Hub
 
-- [WnConflictView](30.components/view/conflict/wn-conflict-view.md)：冲突对比视图登记页。
+- [WnConflictView](30.components/view/conflict/wn-conflict-view.md)：本地与远端双值及差异类型对比视图（无基线值列）最小契约。
 - [WnHubAvatar](30.components/view/hub/wn-hub-avatar.md)：用户身份图标与管理员切号入口的宿主边界。
 - [WnHubFoot](30.components/view/hub/wn-hub-foot.md)：底部默认三组内容、动态事件/复制分支与提示 maker。
 - [WnHubSession](30.components/view/hub/wn-hub-session.md)：会话菜单、logout 意图与宿主 signOut 接线。
@@ -77,8 +77,8 @@ status: done
 
 ### view · RDS 与其他
 
-- [WnRdsBrowser](30.components/view/rds/wn-rds-browser.md)：RDS 浏览与编辑视图登记页。
-- [WnCmdRunner](30.components/view/misc/wn-cmd-runner.md)：命令输入与执行视图登记页。
+- [WnRdsBrowser](30.components/view/rds/wn-rds-browser.md)：RDS 浏览与编辑视图最小契约：dataStore/table/form、本地草稿与 create:item 现状。
+- [WnCmdRunner](30.components/view/misc/wn-cmd-runner.md)：Walnut 命令执行与输出视图（挂载执行、input 为 stdin）与事件时序。
 - [WnSignin](30.components/view/misc/wn-signin.md)：登录表单 Props、事件、插槽与会话配合。
 
 ## 40.features 数据与交互能力
