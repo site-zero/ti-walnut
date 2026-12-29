@@ -1,7 +1,7 @@
 ---
 title: 会话与认证 stores
 keywords: [useSessionStore, useAuthStore, 会话, 认证, 用户角色]
-status: done
+status: draft
 ---
 
 # 会话与认证 stores
@@ -39,6 +39,45 @@ const path = session.normalizeFullPath("~/documents/");
 认证 store 面向用户、角色、用户角色映射管理界面。它按配置分别为三组数据选择 `std` 或 `rds` store，并组合当前项、角色映射、加载/保存状态与密码重置动作。
 
 配置中的 `userStoreType`、`roleStoreType`、`userRoleMappingStoreType` 决定三组数据各自使用哪种模型；选择某类型时要提供对应的 `StdListStoreOptions` 或 `RdsListStoreOptions`。
+
+### `saveChange` 失败与草稿语义
+
+先区分两层语义，避免把组合器默认行为与组级默认行为混为一谈：
+
+- **公开 `AuthStore.saveChange` 组合器（本节）**：默认 Promise 保持现状——无论全部成功、部分失败还是全部失败，均 **resolved `undefined`**（不新增 reject，也不会产生未捕获的 `AlertError` 游离 rejection）。但它内部一律以 `strict: true` 调用三组 `saveChange` 并用 `Promise.allSettled` 等待三组全部落定，只对确认成功的组执行 `dropChange()`，失败组草稿保留。
+- **内部 strict 与公开 `{ strict: true }` opt-in**：组合器内部始终走组级 strict 判定真实成败；调用方显式传 `{ strict: true }` 时，只要存在失败组就在三组全部落定后 reject `AuthSaveChangeError`（`failures` 数组含 `group: "users" | "roles" | "userRoleMappings"` 与 `reason` 原始原因），成功组草稿已清、失败组草稿保留。
+- **组级 `useRdsListStore.saveChange` 默认 Promise 并不全 resolved**：SQL、`e.*` 文本、网络异常等 HEAD 本就 reject 的路径在组默认下仍会 reject 原错误；只有校验失败与非 2xx 普通 JSON/401/默认 abort 在组默认下 resolved。组级逐路径矩阵见 [RDS stores](rds.md#savechange-失败与草稿语义)。
+
+组合器草稿矩阵：
+
+| 组级结果情形（`AuthStore` 内部 strict 判定） | `AuthStore.saveChange()` 默认 | `AuthStore.saveChange({ strict: true })` | 草稿与 `AlertError` |
+|---|---|---|---|
+| 全部三组真实成功 | resolved `undefined` | resolved `undefined` | 三组 `dropChange()`；不弹窗 |
+| 三组部分成功（其余组因校验、非 2xx JSON、401、SQL reject 等任一原因失败） | resolved `undefined` | reject `AuthSaveChangeError`（含 `failures`） | 只对成功组 `dropChange()`，失败组草稿保留；弹窗统一 await 并安全接住，不抛游离 rejection |
+| 三组全部失败 | resolved `undefined` | reject `AuthSaveChangeError` | 三组草稿全保留 |
+
+边界说明：三组各自可配置为 `rds` 或 `std`。RDS 组走上述 strict 链路；`std` 组（`use-std-list.store.ts` 不在本次修改范围内）会忽略多余的 `strict` 字段，组合器仍能捕获其原生 rejection 并保留该组草稿，但 `std` 组内部对非 2xx JSON 响应的原生处理残余边界不在本节承诺范围内。
+
+默认调用示例（不抛错，失败组草稿保留，适合沿用现状的外部代码）：
+
+```ts
+const auth = useAuthStore(options);
+
+await auth.saveChange(); // 始终 resolved undefined；失败组草稿已保留
+if (auth.changed.value) {
+  // 仍有失败组草稿未保存，可提示用户重试或查看弹窗
+}
+```
+
+显式 opt-in strict 示例（需要按失败原因分支处理时使用）：
+
+```ts
+try {
+  await auth.saveChange({ force: false, strict: true });
+} catch (err) {
+  // AuthSaveChangeError：err.failures 列出失败组与原始原因；失败组草稿已保留，成功组草稿已清
+}
+```
 
 ## 注意事项
 
