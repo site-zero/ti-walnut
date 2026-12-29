@@ -1,11 +1,22 @@
 import type { WnObj } from "@site0/ti-walnut";
-import { normalizeFullPath, useRdsListStore } from "@site0/ti-walnut";
+import { useRdsListStore } from "@site0/ti-walnut";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick, type EffectScope, type Ref } from "vue";
+import { normalizeFullPath } from "../../../core/wn-util";
+import {
+  useRdsListStore as createRealRdsListStore,
+  type RdsListStoreOptions,
+} from "../rds/use-rds-list.store";
 import {
   useStdListStore,
   type StdListStoreOptions,
 } from "./use-std-list.store";
+
+const rdsStoreImpl = vi.hoisted(() => ({
+  factory: undefined as
+    | undefined
+    | ((options: RdsListStoreOptions) => unknown),
+}));
 
 const objApi = vi.hoisted(() => ({
   fetch: vi.fn<(path: string) => Promise<WnObj | undefined>>(),
@@ -46,6 +57,8 @@ vi.mock("@site0/ti-walnut", async () => {
     updatePagerTotal: (pager: { totalCount?: number }, total: number) => {
       pager.totalCount = total;
     },
+    useRdsListStore: (options: RdsListStoreOptions) =>
+      rdsStoreImpl.factory!(options),
   };
 });
 
@@ -67,15 +80,19 @@ vi.mock("@site0/tijs", async () => {
   };
 });
 
-vi.mock("../use-session.store", () => ({
-  useSessionStore: () => ({
-    normalizeFullPath: (path: string) =>
-      normalizeFullPath(path, {
-        HOME: "/home/demo",
-        PWD: "/home/demo/work",
-      }),
-  }),
-}));
+vi.mock("../use-session.store", () => {
+  const env = { HOME: "/home/demo", PWD: "/home/demo/work" };
+  const normalize = (path: string, applyEnv = true) =>
+    normalizeFullPath(path, env, applyEnv);
+  return {
+    useSessionStore: () => ({
+      normalizeFullPath: normalize,
+      isSamePath: (path1: string, path2: string) =>
+        normalize(path1).replace(/\/+$/, "") ===
+        normalize(path2).replace(/\/+$/, ""),
+    }),
+  };
+});
 
 vi.mock("../use-obj-content.store", async () => {
   const { ref } = await import("vue");
@@ -87,6 +104,8 @@ vi.mock("../use-obj-content.store", async () => {
 vi.mock("./support/auto-create-home", () => ({
   auto_create_obj: vi.fn(),
 }));
+
+rdsStoreImpl.factory = createRealRdsListStore;
 
 const scopes: EffectScope[] = [];
 
