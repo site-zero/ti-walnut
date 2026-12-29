@@ -1,12 +1,12 @@
 ---
 title: 组件总目录
-keywords: [组件, components, WnObj, WnHub, 注册组件, 26]
+keywords: [组件, components, WnObj, WnHub, 注册组件, 28]
 status: done
 ---
 
 # 组件总目录
 
-本页是默认注册组件的唯一全量清单，共 **26 个**。分类按源码目录；`race` 以各组件 `TiComInfo` 为准，因此少数组件的目录与 `race` 不同。
+本页是默认注册组件的唯一全量清单，共 **28 个**（6 组默认 TiComSet：action 1、edit 2、input 4、shelf 1、tile 1、view 19）。分组与数量取自六个分组 `index.ts` 的默认 `TiComSet`，`scripts/check-docs.mjs` 每次自动反向核对；展示分区按源码目录组织（`view` 组因数量多拆成下方三个小标题），`race` 以各组件 `TiComInfo` 为准，因此少数组件的目录与 `race` 不同（如 `WnObjCrumb` 在 `action/` 而 `race` 为 `TILE`）。
 
 `WnSky` 虽有自己的组件索引，但未加入 `src/lib/index.ts` 汇总注册的默认组件集，不计入本清单。
 
@@ -124,6 +124,10 @@ async function onLogout() {
 
 阅读顺序建议：先看 [WnHubSky](view/hub/wn-hub-sky.md) 理解顶部与内嵌会话，再看 [WnHubSideNav](view/hub/wn-hub-side-nav.md) 接导航与路由，然后看 [WnHubFoot](view/hub/wn-hub-foot.md) 配状态栏，最后按需查 [WnHubSession](view/hub/wn-hub-session.md)（登出/改密/切号）与 [WnHubAvatar](view/hub/wn-hub-avatar.md)（管理员快捷切号头像）。
 
+## action · 动作与路径
+
+- [WnObjCrumb](action/wn-obj-crumb.md)（`TILE`）：把 `WnObj` 列表渲染为对象面包屑，点击发出原始对象 `change` 事件（分组 `action`，race 为 `TILE`）。
+
 ## edit · 编辑与配置
 
 - [WnSetupTheme](edit/wn-setup-theme.md)（`EDIT`）：主题设置编辑器。
@@ -170,15 +174,16 @@ async function onLogout() {
 - [WnRdsBrowser](view/rds/wn-rds-browser.md)：RDS 数据浏览与编辑视图。
 - [WnCmdRunner](view/misc/wn-cmd-runner.md)：Walnut 命令执行与输出视图。
 - [WnSignin](view/misc/wn-signin.md)：登录表单；注册名为 `WnSignin`。
+- [WnSignInOTP](view/misc/wn-sign-in-otp.md)：支持密码与 OTP 组合的登录表单（默认 `PASSWD_ONLY`），含人机验证与 OTP 冷却，提交只发 `submit`；注册名为 `WnSignInOTP`。
 
 ## 页面状态
 
-搭建 Hub 外壳优先从上方「Hub 壳怎么选组件（组合场景导航）」进入；5 个 Hub 篇已补齐宿主接线的最小使用契约但仍保持 `draft`。详细对象视图用法可从 `WnObjBrowser`、`WnObjViewer` 等已核对页面开始，其余登记页按各自 `status` 判断核对程度。
+搭建 Hub 外壳优先从上方「Hub 壳怎么选组件（组合场景导航）」进入；5 个 Hub 篇与新增的 [WnObjCrumb](action/wn-obj-crumb.md)、[WnSignInOTP](view/misc/wn-sign-in-otp.md) 篇已补齐最小使用契约但仍保持 `draft`。详细对象视图用法可从 `WnObjBrowser`、`WnObjViewer` 等已核对页面开始，其余登记页按各自 `status` 判断核对程度。
 
 ## 延伸阅读
 
 - **源码入口**
   - `src/lib/index.ts` —— 默认组件注册入口。
-  - `src/lib/view/index.ts`、`src/lib/input/index.ts` —— 组件清单核对依据。
+  - `src/lib/action/index.ts`、`src/lib/edit/index.ts`、`src/lib/input/index.ts`、`src/lib/shelf/index.ts`、`src/lib/tile/index.ts`、`src/lib/view/index.ts` —— 六组默认 `TiComSet` 核对依据。
 - **相关文档**
   - [组件注册模型](../10.concepts/02-component-registration.md) —— 注册名与目录分类规则。

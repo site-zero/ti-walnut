@@ -36,6 +36,7 @@ status: done
 
 | 源码路径 | 文档 |
 | --- | --- |
+| `src/lib/action/obj-crumb/` | [WnObjCrumb](30.components/action/wn-obj-crumb.md) |
 | `src/lib/edit/setup-theme/` | [WnSetupTheme](30.components/edit/wn-setup-theme.md) |
 | `src/lib/edit/slider-editor/` | [WnSliderEditor](30.components/edit/wn-slider-editor.md) |
 | `src/lib/input/obj-multi-upload-tiles/` | [WnObjMultiUploadTiles](30.components/input/wn-obj-multi-upload-tiles.md) |
@@ -52,6 +53,7 @@ status: done
 | `src/lib/view/hub/hub-sky/` | [WnHubSky](30.components/view/hub/wn-hub-sky.md) |
 | `src/lib/view/misc/cmd-runner/` | [WnCmdRunner](30.components/view/misc/wn-cmd-runner.md) |
 | `src/lib/view/misc/signin/` | [WnSignin](30.components/view/misc/wn-signin.md) |
+| `src/lib/view/misc/signin-with-otp/` | [WnSignInOTP](30.components/view/misc/wn-sign-in-otp.md) |
 | `src/lib/view/obj/obj-browser/` | [WnObjBrowser](30.components/view/obj/wn-obj-browser.md) |
 | `src/lib/view/obj/obj-browser/skybar/` | [WnObjBrowserSkyBar](30.components/view/obj/wn-obj-browser-sky-bar.md) |
 | `src/lib/view/obj/obj-gallery/` | [WnObjGallery](30.components/view/obj/wn-obj-gallery.md) |

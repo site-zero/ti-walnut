@@ -21,6 +21,7 @@ ti-walnut/
 │     ├─ _features/          # 可复用 composable 数据能力
 │     ├─ _store/             # 响应式数据模型
 │     ├─ _support/           # 跨模块内部支持
+│     ├─ action/             # 动作/面包屑等操作组件（WnObjCrumb）
 │     ├─ edit/               # 编辑与配置组件
 │     ├─ input/              # 对象输入与上传组件
 │     ├─ shelf/              # 容器组件
@@ -31,7 +32,7 @@ ti-walnut/
 │  ├─ skill/                 # Agent/维护者任务流程，不发布
 │  ├─ note/                  # 非正式笔记，不发布
 │  └─ www-gen-site.json5     # 文档站配置
-├─ scripts/check-docs.mjs     # 文档结构与链接检查
+├─ scripts/check-docs.mjs     # 文档结构、链接与 6 组 28 组件反向核对
 ├─ scripts/finalize-dist.mjs  # 构建收尾：断言产物非空、复制 .umd.cjs、写 ti-walnut.js 壳
 ├─ scripts/check-pack.mjs     # --precheck / --clean-types / 裸 pack:check / 跨库 E2E
 ├─ typedoc.json               # TypeDoc API 入口配置
@@ -58,6 +59,8 @@ ti-walnut/
 自举与自引用：`tsconfig.json` 的 `compilerOptions.paths` 和 `vite.config.ts` 的 `resolve.alias` 把包内自引用 `@site0/ti-walnut` 固定到 `src/index.ts`，保证 fresh checkout（尚无 `types/`）时 `vue-tsc --noEmit` 与 Vitest 不会解析到不存在的 `types/index.d.ts`；`vite.config.ts` 的 `ti-walnut-self-root` pre 插件只把越过 `src` 精确解析到仓库根的相对导入转到 `src/index.ts`，不影响解析到 `src/lib` 的相对导入。包根 `package.json` 的 `types` 字段也让 `types/` 内的目录型相对声明引用闭环。
 
 ## 组件目录组成
+
+默认注册的 6 个分类组件集目录为 `src/lib/action/`、`edit/`、`input/`、`shelf/`、`tile/`、`view/`（合计 28 个规范组件键，分别由六个目录下 `index.ts` 默认导出 `TiComSet`）。
 
 常见组件目录包含：
 
