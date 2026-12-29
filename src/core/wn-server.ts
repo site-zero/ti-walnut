@@ -428,12 +428,42 @@ export class WalnutServer {
     return [this.getUrl(uri), params];
   }
 
+  /**
+   * 以 `options` 为基础合并请求头：大小写不敏感归并、首拼写保留后值覆盖；
+   * 自定义 `X-Walnut-Ticket` 优先于自动票据头；返回普通对象供 `_.forOwn` 遍历。
+   * `signal` 优先取第一参，第一参为 `undefined` 时保留 `options.signal`。
+   */
   getRequestInit(signal?: AbortSignal, options: RequestInit = {}): RequestInit {
-    let headers: HeadersInit = {};
-    if (this._ticket) {
-      headers["X-Walnut-Ticket"] = this._ticket;
+    const merged = new Map<string, { key: string; value: string }>();
+    const put = (k: string, v: unknown) => {
+      const lk = k.toLowerCase();
+      const prev = merged.get(lk);
+      merged.set(lk, { key: prev ? prev.key : k, value: String(v) });
+    };
+    const h = options.headers;
+    if (h) {
+      if (typeof Headers !== "undefined" && h instanceof Headers) {
+        h.forEach((v, k) => put(k, v));
+      } else if (Array.isArray(h)) {
+        for (const pair of h) if (pair) put(String(pair[0]), pair[1]);
+      } else {
+        for (const [k, v] of Object.entries(h as Record<string, unknown>)) {
+          if (v !== undefined) put(k, v);
+        }
+      }
     }
-    return { ...options, headers, signal };
+    if (this._ticket && !merged.has("x-walnut-ticket")) {
+      put("X-Walnut-Ticket", this._ticket);
+    }
+    const headers: Record<string, string> = {};
+    for (const { key, value } of merged.values()) {
+      headers[key] = value;
+    }
+    return {
+      ...options,
+      headers,
+      signal: signal !== undefined ? signal : options.signal,
+    };
   }
 
   async fetchMySession(): Promise<AjaxResult> {
@@ -1207,6 +1237,12 @@ export class WalnutServer {
     return _.trim(re as string);
   }
 
+  /**
+   * 执行 Walnut 命令。`options.strict` 默认 false 保持 legacy（非 2xx JSON 解析后 resolved）；
+   * 传 `true` 时非 2xx（含 401）与默认 bearAbort 中止一律 reject。
+   * 遇到 401 会先完成内存/local/body 票据与响应式会话清理（不刷新页面、不修改调用方 options），
+   * 默认 resolved `undefined`，strict reject `WnCommandHttpError`。
+   */
   async exec(cmdText: string, options: WnExecOptions = {}): Promise<any> {
     // 执行命令
     if (debug) console.log("exec>:", cmdText, options);
@@ -1231,13 +1267,26 @@ export class WalnutServer {
     // 准备请求细节
     let init = this.getRequestInit(options.signal);
 
-    // 401（会话过期/无会话）时清空本地票据，等待重新登录
-    options.clearTicket = () => {
-      this._ticket = undefined;
+    // 401（会话过期/无会话）时清空本地票据，链式调用户 clearTicket，且不突变调用方 options
+    const userClearTicket = options.clearTicket;
+    const execOptions: WnExecOptions = {
+      ...options,
+      clearTicket: () => {
+        this._ticket = undefined;
+        try {
+          TiStore.local.remove(TICKET_KEY);
+        } catch {}
+        try {
+          if (typeof document !== "undefined") {
+            document.body?.removeAttribute?.("session-ticket");
+          }
+        } catch {}
+        userClearTicket?.();
+      },
     };
 
     // 执行
-    let reo = await wnRunCommand(url, init, cmdText, options);
+    let reo = await wnRunCommand(url, init, cmdText, execOptions);
     if (debug) console.log("exec>:", reo);
     return reo;
   }
@@ -1353,7 +1402,6 @@ export class WalnutServer {
 
     // 构建请求对象
     let $req = new XMLHttpRequest();
-    $req.send;
 
     // 监控请求进度
     if (progress) {
@@ -1370,39 +1418,95 @@ export class WalnutServer {
     // 保留本对象指针
     const wn = this;
 
-    // 发送请求
+    const makeAbortError = (): any => {
+      if (typeof DOMException !== "undefined") {
+        return new DOMException("The upload was aborted", "AbortError");
+      }
+      const err: any = new Error("The upload was aborted");
+      err.name = "AbortError";
+      return err;
+    };
+
+    // 发送请求（signal 真实中止 XHR，Promise 单次落定）
     return new Promise<AjaxResult>((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        signal?.removeEventListener("abort", onSignalAbort);
+      };
+      const onSignalAbort = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        try {
+          $req.abort();
+        } catch {}
+        reject(makeAbortError());
+      };
+
+      // 预中止：不 open/send，网络请求不发出
+      if (signal?.aborted) {
+        settled = true;
+        try {
+          $req.abort();
+        } catch {}
+        reject(makeAbortError());
+        return;
+      }
+
       // Done
       $req.onreadystatechange = () => {
-        //console.log('uploadFile : $req.readyState', $req.readyState);
-        if (4 == $req.readyState) {
-          let reo = JSON5.parse($req.responseText);
-          //console.log("uploadFile : readyState == 4", reo);
-          if (200 == $req.status && reo.ok) {
-            let obj = reo.data;
-            // 需要额外更新文件的元数据
-            if (addMeta && !_.isEmpty(addMeta) && obj && obj.id) {
-              wn.exec(`o 'id:${obj.id}' @update @json -cqn`, {
-                as: "json",
-                input: JSON.stringify(addMeta),
+        if (settled || 4 != $req.readyState) return;
+        let reo: any;
+        try {
+          reo = JSON5.parse($req.responseText);
+        } catch (parseErr) {
+          settled = true;
+          cleanup();
+          reject(parseErr);
+          return;
+        }
+        if (200 == $req.status && reo && reo.ok) {
+          let obj = reo.data;
+          // 需要额外更新文件的元数据
+          if (addMeta && !_.isEmpty(addMeta) && obj && obj.id) {
+            wn.exec(`o 'id:${obj.id}' @update @json -cqn`, {
+              as: "json",
+              input: JSON.stringify(addMeta),
+            })
+              .then((newObj) => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+                resolve({ ok: true, data: newObj });
               })
-                .then((newObj) => {
-                  resolve({ ok: true, data: newObj });
-                })
-                .catch((err) => {
-                  reject(err);
-                });
-            }
-            // 无需增加额外元数据，直接返回
-            else {
-              resolve(reo);
-            }
+              .catch((err) => {
+                if (settled) return;
+                settled = true;
+                cleanup();
+                reject(err);
+              });
           }
-          // 哎呀妈呀，出错了
+          // 无需增加额外元数据，直接返回
           else {
-            reject(reo);
+            settled = true;
+            cleanup();
+            resolve(reo);
           }
         }
+        // 哎呀妈呀，出错了（保留 legacy reject 解析体形状）
+        else {
+          settled = true;
+          cleanup();
+          reject(reo);
+        }
+      };
+
+      // 非 signal 原因触发 XHR 自身 abort 时的兜底
+      $req.onabort = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(makeAbortError());
       };
 
       // Open Connection
@@ -1412,6 +1516,13 @@ export class WalnutServer {
       _.forOwn(init.headers, (val, key) => {
         $req.setRequestHeader(key, val);
       });
+
+      signal?.addEventListener("abort", onSignalAbort, { once: true });
+      // 加完监听后再查一次 aborted，消除竞态窗口
+      if (signal?.aborted) {
+        onSignalAbort();
+        return;
+      }
 
       // Send Data
       $req.send(file);

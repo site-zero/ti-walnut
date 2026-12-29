@@ -8,7 +8,7 @@ status: done
 
 ## 1. 选择目录与注册名
 
-按主要职责放入 `src/lib/edit|input|shelf|tile|view/`。目录名、文件名使用现有 kebab-case 约定，Vue 组件与类型使用 `WnXxx` 命名。
+按主要职责放入 `src/lib/action|edit|input|shelf|tile|view/` 六个默认组件分组目录之一。目录名、文件名使用现有 kebab-case 约定，Vue 组件与类型使用 `WnXxx` 命名；分类目录与 `TiComRace` 可以不同（如 `WnObjCrumb` 在 `action/` 而 race 为 `TILE`）。
 
 注册名以 `TiComInfo.name` 为准，必须与模板和 schema 预期一致；不要沿用笔误或随意改名。
 
@@ -32,14 +32,14 @@ status: done
 2. 在默认 `TiComSet` 中加入 `WnXxx: WnXxxInfo`；
 3. 导出组件索引。
 
-`src/lib/index.ts` 已注册五个分类组件集，通常不需要为新组件重复调用 `tiPutComponents`。
+`src/lib/index.ts` 已通过 `tiPutComponents(_com_set_*)` 注册六个分类组件集（`action`、`edit`、`input`、`shelf`、`tile`、`view`），加入对应分组默认 `TiComSet` 即进入默认注册，通常不需要为新组件重复调用 `tiPutComponents`。不要把兼容别名对象当成新组件分组。
 
 ## 5. 补充文档
 
-1. 在 `doc/reference/30.components/<分类>/` 新建组件篇，先标 `status: draft`。
-2. 从索引、类型、Vue 和内部 hook 逐项核对 Props、Events、默认值与示例。
-3. 更新组件总目录、`INDEX.md` 和 `SOURCEMAP.md`。
-4. 核对完成后才将状态改为 `done`。
+1. 在 `doc/reference/30.components/<分类>/` 按源码目录习惯新建 kebab-case 组件篇（如 `action/wn-obj-crumb.md`），先标 `status: draft`，按 `doc/skill/write-ti-walnut-doc.skill.md` 的草稿最小契约模板写清 Props/默认值、事件转发、插槽、comType/全局注册名与最小示例；`keywords` 给 5–12 个（API 名 + 任务同义词）。
+2. 从索引、类型、Vue 和内部 hook 逐项核对 Props、Events、默认值与示例；示例先保证可编译可运行，发现 `*-index.ts` 的 `defaultProps`/`exampleProps` 本身有误时按主责流程改源例并同步文档，不照抄坏例。
+3. 同步更新组件总目录 `30.components/README.md`（分组链接、唯一清单总数与「G 组默认 TiComSet」分组计数声明）、`INDEX.md`（组件行带与 front-matter 逐字一致的 `关键词：` 后缀）和 `SOURCEMAP.md`（组件源码目录映射行）。
+4. 运行 `npm run docs:check`（含六个默认 `TiComSet` 反向扫描与跨库路径检查）；完成行为接线、示例 smoke 与危险/清理语义核对后才将状态改为 `done`，未核对完保留诚实 `draft`。
 
 ## 6. 验证
 
@@ -48,7 +48,7 @@ npm run build
 npm run docs:check
 ```
 
-若增加了可独立验证的数据逻辑，同时补充并运行 Vitest 测试。当前仓库没有 `src/test/` 测试目录，新增测试时应同步更新本节与测试命令说明。
+若增加了可独立验证的数据逻辑，同时补充并运行 Vitest 测试。现有测试与源码同目录、命名为 `*.test.ts`（例如 `src/core/wn-util.test.ts`、`src/lib/_store/use-session.store.test.ts`），仓库没有独立的 src/test/ 测试目录，不要另建一套测试根目录。本地交互调试可用 `npm test`（Vitest 监听模式）；提交与自动化验收使用非监听命令 `npx vitest run`。
 
 ## 延伸阅读
 

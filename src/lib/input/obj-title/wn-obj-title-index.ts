@@ -24,7 +24,7 @@ const WnObjTitleInfo: TiComInfo = {
   },
   com: WnObjTitle,
   install: (app: App) => {
-    app.component(COM_TYPE, WnObjTitleInfo);
+    app.component(COM_TYPE, WnObjTitle);
   },
   defaultProps: "",
   exampleProps: [],

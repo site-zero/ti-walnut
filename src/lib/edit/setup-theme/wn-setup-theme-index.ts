@@ -17,7 +17,7 @@ const WnSetupThemeInfo: TiComInfo = {
   },
   com: WnSetupTheme,
   install: (app: App) => {
-    app.component(COM_TYPE, WnSetupThemeInfo);
+    app.component(COM_TYPE, WnSetupTheme);
   },
   defaultProps: "",
   exampleProps: [],

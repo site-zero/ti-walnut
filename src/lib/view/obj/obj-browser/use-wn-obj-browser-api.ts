@@ -29,10 +29,6 @@ export function useWnObjBrowserApi(
   _keep: ComputedRef<KeepFeature>
 ) {
   //-----------------------------------------------------
-  // 操作接口
-  //-----------------------------------------------------
-  const objApi = useWnObj(props.homePath);
-  //-----------------------------------------------------
   // 数据模型
   //-----------------------------------------------------
   const _loading = ref(false);
@@ -132,7 +128,7 @@ export function useWnObjBrowserApi(
   //-----------------------------------------------------
   // 远程加载函数
   //-----------------------------------------------------
-  async function _load_obj_list() {
+  async function _load_obj_list(objApi: ReturnType<typeof useWnObj>) {
     const [list, pager] = await objApi.queryChildren(
       {
         filter: {},
@@ -149,7 +145,7 @@ export function useWnObjBrowserApi(
     _obj_pager.value = pager;
   }
   //-----------------------------------------------------
-  async function _load_obj_path() {
+  async function _load_obj_path(objApi: ReturnType<typeof useWnObj>) {
     _obj_path.value = await objApi.getAncestors({
       includeSelft: true,
       until: "~",
@@ -166,7 +162,9 @@ export function useWnObjBrowserApi(
     // 自行加载数据
     else {
       _loading.value = true;
-      await Promise.all([_load_obj_list(), _load_obj_path()]);
+      // 每次重载按当前 homePath 创建同一实例，供子对象与祖先查询共用
+      const objApi = useWnObj(props.homePath || "~");
+      await Promise.all([_load_obj_list(objApi), _load_obj_path(objApi)]);
       let obj = _.last(_obj_path.value);
       if (obj) {
         _current_dir_id.value = obj.id;

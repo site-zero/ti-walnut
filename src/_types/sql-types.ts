@@ -241,4 +241,7 @@ export type SqlExecOptions = SqlDataVersionCheck & {
    * 以便追踪数据操作历史
    */
   pipeContext?: Vars;
+
+  /** 严格模式（默认 false）：非 2xx（含 JSON 错误对象、401）与 SQL 失败向上 reject */
+  strict?: boolean;
 };

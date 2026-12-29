@@ -92,6 +92,7 @@ export function useWnObjViewer(
       handler = {
         "show-content": "show-content",
         "meta-change": "meta-change",
+        "meta:change": "meta-change", // 兼容内置 meta 块字符串适配器产生的事件名
         "content-change": "content-change",
       }[event.eventName] as WnObjViewerEmitEventName;
     }

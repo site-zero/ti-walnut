@@ -34,7 +34,8 @@ export type WnExecOptions = {
    *   `name`/`code` 的 Error（调用方可按 `err.name` 分流）
    * - "text"（默认）：原样返回文本；错误保持原文本
    *
-   * 非 2xx 的 JSON 错误体无论 as 为何都会按 JSON 返回。
+   * 默认（非 strict）非 2xx 的 JSON 错误体无论 as 为何都会按 JSON 返回；
+   * `strict: true` 时非 2xx 一律 reject。
    */
   as?: "json" | "text";
   signal?: AbortSignal;
@@ -73,6 +74,21 @@ export type WnExecOptions = {
    * 以便后续请求走重新登录流程
    */
   clearTicket?: () => void;
+
+  /**
+   * 严格失败模式（默认 false，保持 legacy）：
+   * - false：非 2xx JSON 仍解析后 resolved，401 仍清票据后 resolved undefined
+   * - true：非 2xx（含 401）reject Error（携带 status/rawBody/body/cmdText）；
+   *         bearAbort 下的中止也 reject（避免把未保存误判成功）
+   */
+  strict?: boolean;
+
+  /**
+   * 命令响应带 :MACRO:change_session 宏时，是否等待会话切换 handler 完成后再让 exec 落定。
+   * 默认 false（legacy）：exec 在宏 handler 启动后即继续返回，不等 switchSession HTTP 完成；
+   * true：processMOC await change_session handler，handler 完成（或异常落定）后才返回 exec。
+   */
+  awaitChangeSession?: boolean;
 };
 
 export type WnLoadOptions = {

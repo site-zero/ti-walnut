@@ -24,7 +24,7 @@ const WnHubSessionInfo: TiComInfo = {
   },
   com: WnHubSession,
   install: (app: App) => {
-    app.component(COM_TYPE, WnHubSessionInfo);
+    app.component(COM_TYPE, WnHubSession);
   },
   defaultProps: "",
   exampleProps: [],
