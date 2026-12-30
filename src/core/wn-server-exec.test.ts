@@ -116,6 +116,22 @@ describe("WalnutServer.exec 透传契约（独立文件专测）", () => {
     });
   });
 
+  it("alertError:false 原样透传、不修改调用方 options，仍透传 reject", async () => {
+    const { WalnutServer } = await import("./wn-server");
+    const serverText = "e.cmd.not_found : o abccc";
+    wnRunCommandMock.mockRejectedValueOnce(serverText);
+
+    const opts: any = { as: "text", alertError: false };
+    await expect(
+      WalnutServer.prototype.exec.call(makeFakeThis(), "o abccc", opts)
+    ).rejects.toBe(serverText);
+    expect(wnRunCommandMock.mock.calls[0][3]).toMatchObject({
+      as: "text",
+      alertError: false,
+    });
+    expect(Object.keys(opts).sort()).toEqual(["alertError", "as"]);
+  });
+
   it("401 clearTicket 回调注入兼容：调用后清空 fakeThis._ticket", async () => {
     const { WalnutServer } = await import("./wn-server");
     wnRunCommandMock.mockImplementationOnce(async (_url, _init, _cmd, options) => {

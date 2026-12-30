@@ -86,10 +86,11 @@ WnSignin.submit
 
 ### 命令响应解析与非 2xx / strict 对齐
 
-- 200 响应：`as: "json"` 用 `JSON5.parse` 解析，失败弹一次 `Fail To Parse JSON` 模态框后 reject 原始 `SyntaxError`（legacy 与 strict 相同，不转成 `e.*` 具名 Error）；`as` 未传或 `"text"` 原样返回文本。
+- 200 响应：`as: "json"` 用 `JSON5.parse` 解析，失败默认弹一次 `Fail To Parse JSON` 模态框后 reject 原始 `SyntaxError`（legacy 与 strict 相同，不转成 `e.*` 具名 Error）；`as` 未传或 `"text"` 原样返回文本。
 - 非 2xx 响应：无论 `as` 为何都先尝试 `JSON5.parse`（错误体也可能是 JSON 或单引号 JSON5）：
   - 解析成功：legacy **resolved** 解析后的值（含 `{ok:false}` 普通错误对象，不弹窗不 reject）；`strict: true` reject `WnCommandHttpError`（`body` 为解析结果、`rawBody` 为原文、`legacyTransportResolved: true`，不弹窗）。
-  - 解析失败（纯文本）：弹一次 `Fail To Process` 模态框，关闭后 reject。其中仅 `as: "json"` 且文本 trim 后整串匹配 `^(e\.[^ :]+)(?:\s*:\s*([\s\S]+))?$` 时抛带 `name`/`code` 的 `e.xxx` 具名 `Error`；其余情况（含带类名前缀文本、`as: "text"`）legacy reject 原字符串 `str`。strict 纯文本分支使用 `alertErrorSafe` 安全弹窗后抛带 `status`/`rawBody`/`alerted: true` 的具名 `Error` 或 `WnCommandHttpError`（均无 `legacyTransportResolved`）。
+  - 解析失败（纯文本）：默认弹一次 `Fail To Process` 模态框，关闭后 reject。其中仅 `as: "json"` 且文本 trim 后整串匹配 `^(e\.[^ :]+)(?:\s*:\s*([\s\S]+))?$` 时抛带 `name`/`code` 的 `e.xxx` 具名 `Error`；其余情况（含带类名前缀文本、`as: "text"`）legacy reject 原字符串 `str`。strict 纯文本分支使用 `alertErrorSafe` 安全弹窗后抛带 `status`/`rawBody`/`alerted: true` 的具名 `Error` 或 `WnCommandHttpError`（均无 `legacyTransportResolved`）。
+  - `options.alertError: false`：静默开关，默认 `true`。关闭网络异常、200 JSON 解析失败与非 2xx 纯文本等失败路径上的 `AlertError` 弹窗；仍按原 legacy / strict 规则 reject，`console.error` 照常，strict 纯文本错误不再带 `alerted: true`。适用于把错误输出到自身控制台/日志、不弹模态框的调用方（如 `Walnut.exec(cmd, { alertError: false })`）。
 - 401 与默认 `bearAbort: true` 中止见上文与下述链接；SQLX 各方法在底层 Promise 之上的转换与完整矩阵统一由 [useSqlx](../40.features/use-sqlx.md) 主定义，本篇不重复。
 
 ## 主要代码入口

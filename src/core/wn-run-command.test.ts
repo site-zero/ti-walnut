@@ -315,6 +315,106 @@ describe("wnRunCommand strict channel & legacy snapshots", () => {
   });
 });
 
+describe("wnRunCommand alertError:false 静默开关", () => {
+  beforeEach(() => {
+    alertErrorMock.mockReset();
+    alertErrorMock.mockImplementation(async (_title: string, _cmd: any, reason: any) => {
+      throw reason;
+    });
+    resetSessionMock.mockReset();
+    switchSessionMock.mockReset();
+    sessionData.env = { PWD: "/home/demo/work" };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("legacy 非 2xx 纯文本仍 reject 原文但不弹 AlertError", async () => {
+    const serverText = "e.cmd.not_found : o abccc";
+    mockResponse(500, serverText);
+
+    await expect(
+      runCommand("o abccc", { as: "text", alertError: false })
+    ).rejects.toBe(serverText);
+    expect(alertErrorMock).not.toHaveBeenCalled();
+  });
+
+  it("legacy 网络异常仍 reject 原错误但不弹 AlertError", async () => {
+    const netErr = new Error("socket hang up");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(netErr));
+
+    await expect(
+      runCommand("o id:1", { as: "text", alertError: false })
+    ).rejects.toBe(netErr);
+    expect(alertErrorMock).not.toHaveBeenCalled();
+  });
+
+  it("strict 非 2xx e.xxx 与纯文本仍 reject 但不弹窗且不标记 alerted", async () => {
+    const eText = "e.cmd.no_such : reason here\n";
+    mockResponse(500, eText);
+    const logicErr: any = await runCommand("o abccc", {
+      as: "json",
+      strict: true,
+      alertError: false,
+    }).catch((e) => e);
+    expect(logicErr).toBeInstanceOf(Error);
+    expect(logicErr.name).toBe("e.cmd.no_such");
+    expect(logicErr.status).toBe(500);
+    expect(logicErr.rawBody).toBe(eText);
+    expect(logicErr.alerted).toBeUndefined();
+    expect(alertErrorMock).not.toHaveBeenCalled();
+
+    const plainText = "org.nutz.castor.FailToCastObjectException: bad";
+    mockResponse(500, plainText);
+    const textErr: any = await runCommand("o abccc", {
+      as: "json",
+      strict: true,
+      alertError: false,
+    }).catch((e) => e);
+    expect(textErr).toBeInstanceOf(WnCommandHttpError);
+    expect(textErr.rawBody).toBe(plainText);
+    expect(textErr.alerted).toBeUndefined();
+    expect(alertErrorMock).not.toHaveBeenCalled();
+  });
+
+  it("strict 网络异常仍 reject 原 reason 但不弹 AlertError", async () => {
+    const netErr = new Error("network down");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(netErr));
+
+    const caught: any = await runCommand("o id:1", {
+      as: "json",
+      strict: true,
+      alertError: false,
+    }).catch((e) => e);
+    expect(caught).toBe(netErr);
+    expect(alertErrorMock).not.toHaveBeenCalled();
+  });
+
+  it("200 非法 JSON 仍 reject SyntaxError 但不弹 AlertError", async () => {
+    mockResponse(200, "not-json");
+
+    const err: any = await runCommand("o id:1", {
+      as: "json",
+      alertError: false,
+    }).catch((e) => e);
+    expect(err).toBeInstanceOf(SyntaxError);
+    expect(alertErrorMock).not.toHaveBeenCalled();
+  });
+
+  it("默认缺省仍弹 AlertError（开关默认 true）", async () => {
+    const serverText = "e.cmd.not_found : o abccc";
+    mockResponse(500, serverText);
+
+    await expect(runCommand("o abccc", { as: "text" })).rejects.toBe(
+      serverText
+    );
+    expect(alertErrorMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("wnRunCommand W-SERVER 401 与宏契约", () => {
   const unhandled: unknown[] = [];
   const onUnhandled = (reason: unknown) => {

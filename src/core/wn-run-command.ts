@@ -130,6 +130,7 @@ export async function wnRunCommand(
   // 普通发送模式
   //
   const bearAbort = options.bearAbort ?? true;
+  const shouldAlert = options.alertError !== false;
 
   // 获取当前工作目录
   let currentWorkDir = session.data.env?.PWD || "";
@@ -230,11 +231,15 @@ export async function wnRunCommand(
     }
     // 要警告一下
     if (options.strict) {
-      await alertErrorSafe("Fail To Process", cmdText, reason);
+      if (shouldAlert) {
+        await alertErrorSafe("Fail To Process", cmdText, reason);
+      }
       throw reason;
     }
     console.error("run-command fail: ", reason);
-    await AlertError("Fail To Process", cmdText, reason);
+    if (shouldAlert) {
+      await AlertError("Fail To Process", cmdText, reason);
+    }
     throw reason;
   }
 
@@ -264,22 +269,28 @@ export async function wnRunCommand(
       console.error("run-command fail: ", str);
       const logicErr = "json" == options.as ? parseLogicError(str) : undefined;
       if (logicErr) {
-        await alertErrorSafe("Fail To Process", cmdText, str);
+        if (shouldAlert) {
+          await alertErrorSafe("Fail To Process", cmdText, str);
+        }
         markErrorMeta(logicErr, {
           status: resp.status,
           rawBody: str,
-          alerted: true,
+          ...(shouldAlert ? { alerted: true } : {}),
         });
         throw logicErr;
       }
-      await alertErrorSafe("Fail To Process", cmdText, str);
+      if (shouldAlert) {
+        await alertErrorSafe("Fail To Process", cmdText, str);
+      }
       const textErr = new WnCommandHttpError(str, {
         status: resp.status,
         statusText: resp.statusText,
         rawBody: str,
         cmdText,
       });
-      markErrorMeta(textErr, { alerted: true });
+      if (shouldAlert) {
+        markErrorMeta(textErr, { alerted: true });
+      }
       throw textErr;
     }
 
@@ -292,15 +303,19 @@ export async function wnRunCommand(
       // 让上层可以按 err.name 分流；as:"text" 时维持原文本。
       let logicErr = "json" == options.as ? parseLogicError(str) : undefined;
       if (logicErr) {
-        try {
-          await AlertError("Fail To Process", cmdText, str);
-        } catch {
-          // AlertError 以 reason 拒绝；这里继续抛按 name 分类后的 Error
+        if (shouldAlert) {
+          try {
+            await AlertError("Fail To Process", cmdText, str);
+          } catch {
+            // AlertError 以 reason 拒绝；这里继续抛按 name 分类后的 Error
+          }
         }
         throw logicErr;
       }
 
-      await AlertError("Fail To Process", cmdText, str);
+      if (shouldAlert) {
+        await AlertError("Fail To Process", cmdText, str);
+      }
       throw str;
     }
   }
@@ -311,7 +326,9 @@ export async function wnRunCommand(
       return JSON5.parse(str);
     } catch (errParse) {
       console.error("run-command re-fail to parse json: ", str, errParse);
-      await AlertError("Fail To Parse JSON", cmdText, errParse);
+      if (shouldAlert) {
+        await AlertError("Fail To Parse JSON", cmdText, errParse);
+      }
       throw errParse;
     }
   }
