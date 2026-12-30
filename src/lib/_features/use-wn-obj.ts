@@ -1,7 +1,12 @@
 import { isWnObj, WnMetaSaving, WnObj } from "@site0/ti-walnut";
 import { Pager, Util, Vars } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _isEmpty from "lodash/isEmpty";
+import _isNil from "lodash/isNil";
+import _isString from "lodash/isString";
+import _omit from "lodash/omit";
+import _trim from "lodash/trim";
 import {
   genWnPath,
   getQueryLimit,
@@ -64,7 +69,7 @@ export function useWnObj(homePath: string = "~") {
    * @returns 对象解析后的内容列表
    */
   async function fetchBy(...paths: string[]): Promise<WnObj[]> {
-    if (_.isEmpty(paths)) {
+    if (_isEmpty(paths)) {
       return [];
     }
     let cmd = ["o"];
@@ -109,7 +114,7 @@ export function useWnObj(homePath: string = "~") {
    * @returns 对象解析后的内容列表
    */
   async function getBy(...ids: string[]): Promise<WnObj[]> {
-    if (_.isEmpty(ids)) {
+    if (_isEmpty(ids)) {
       return [];
     }
     let cmd = ["o"];
@@ -175,7 +180,7 @@ export function useWnObj(homePath: string = "~") {
     let theId = id.replace(/['/\\]/g, "");
 
     // 准备元数据
-    let newMeta: Vars = _.omit(meta, ...BUILD_IN_KEYS);
+    let newMeta: Vars = _omit(meta, ...BUILD_IN_KEYS);
 
     // 准备输入
     let input = JSON.stringify(newMeta);
@@ -198,7 +203,7 @@ export function useWnObj(homePath: string = "~") {
     }
 
     // 准备元数据
-    let newMeta: Vars = _.omit(meta, ...BUILD_IN_KEYS);
+    let newMeta: Vars = _omit(meta, ...BUILD_IN_KEYS);
     newMeta.race = meta.race ?? "FILE";
 
     // 准备输入
@@ -206,7 +211,7 @@ export function useWnObj(homePath: string = "~") {
     let cmdText = `o @create -p '${parentPath}' @json -cqn`;
     let re = await Walnut.exec(cmdText, { as: "json", input });
     if (re) {
-      return _.omit(re, "__is_created");
+      return _omit(re, "__is_created");
     }
     return undefined;
   }
@@ -267,7 +272,7 @@ export function useWnObj(homePath: string = "~") {
     // [-p ~/xxx]      # 指定一个父节点
     if (parentPathOrDir) {
       // 字符串，一定是路径
-      if (_.isString(parentPathOrDir)) {
+      if (_isString(parentPathOrDir)) {
         let pph = genWnPath(_home_path, parentPathOrDir);
         cmds.push(`-p '${pph}'`);
       }
@@ -338,12 +343,12 @@ export function useWnObj(homePath: string = "~") {
       pager: { pageSize: 1, pageNumber: 1 },
     };
     // 查对象名称
-    if (_.isString(filterOrName)) {
-      _.assign(q.filter, { nm: filterOrName });
+    if (_isString(filterOrName)) {
+      _assign(q.filter, { nm: filterOrName });
     }
     // 更多设置
     else {
-      _.assign(q.filter, filterOrName);
+      _assign(q.filter, filterOrName);
     }
 
     let [objs] = await queryChildren(q, {
@@ -398,7 +403,7 @@ export function useWnObj(homePath: string = "~") {
     }
 
     // 选】指定一个截止的祖先节点条件
-    if (!_.isEmpty(options.untilMatch)) {
+    if (!_isEmpty(options.untilMatch)) {
       cmds.push(
         `-um '${JSON.stringify(safeObjForCmdArg(options.untilMatch))}'`
       );
@@ -434,7 +439,7 @@ export function useWnObj(homePath: string = "~") {
     let { as = "text" } = options;
     let url = `/o/content?str=${path}`;
     let re = await Walnut.fetchText(url);
-    if (_.isNil(re)) {
+    if (_isNil(re)) {
       return re;
     }
     if ("json" == as) {
@@ -470,7 +475,7 @@ export function useWnObj(homePath: string = "~") {
 
     let cmdText = cmds.join(" ");
     let re = await Walnut.exec(cmdText);
-    re = _.trim(re);
+    re = _trim(re);
     if (re && !/^e./.test(re)) {
       return JSON5.parse(re);
     }

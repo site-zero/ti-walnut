@@ -1,9 +1,15 @@
 <script lang="ts" setup>
   import { CssUtils, Dom, I18n, Icons, TiIcon, TiRoadblock } from "@site0/tijs";
-  import hljs from "highlight.js";
   import "highlight.js/styles/default.css";
-  import _ from "lodash";
-  import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+  import _isEmpty from "lodash/isEmpty";
+  import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    ref,
+    useTemplateRef,
+    watch,
+  } from "vue";
   import { renderMarkdown } from "./use-markdown";
   import {
     getObjCodeType,
@@ -43,16 +49,36 @@
   //-----------------------------------------------------
   const MainClass = computed(() => {
     return CssUtils.mergeClassName(`is-${_info.value.type}`, {
-      "has-text": !_.isEmpty(_text.value),
+      "has-text": !_isEmpty(_text.value),
     });
   });
   //-----------------------------------------------------
   const $main = useTemplateRef("main");
-  function highlightCode() {
-    if (!$main.value) {
+  // highlight.js 全量语言包体积很大，按需异步加载并共享同一个 Promise（不裁剪任何语言）
+  let _hljsLoader: Promise<any> | null = null;
+  function loadHljs() {
+    if (!_hljsLoader) {
+      _hljsLoader = import("highlight.js").then((m) => (m as any).default || m);
+    }
+    return _hljsLoader;
+  }
+  let _highlightSeq = 0;
+  let _unmounted = false;
+  onBeforeUnmount(() => {
+    _unmounted = true;
+    _highlightSeq++;
+  });
+  async function highlightCode() {
+    if (!$main.value || _unmounted) {
       return;
     }
-    //console.log($main.value);
+    const seq = ++_highlightSeq;
+    const $target = $main.value;
+    const hljs = await loadHljs();
+    // 等待期间组件已卸载、内容已再次刷新或 DOM 已替换时不再写入旧节点
+    if (_unmounted || seq !== _highlightSeq || $main.value !== $target) {
+      return;
+    }
     let $code = Dom.find(":scope > pre > code", $main.value);
     if ($code) {
       hljs.highlightElement($code);
@@ -63,7 +89,9 @@
     () => _info.value,
     async (info) => {
       await loadTextPreviewContent(info, _text);
-      nextTick(() => highlightCode());
+      nextTick(() => {
+        void highlightCode();
+      });
     },
     { immediate: true }
   );

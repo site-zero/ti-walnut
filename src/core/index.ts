@@ -1,4 +1,5 @@
-import _ from 'lodash';
+import _get from "lodash/get";
+import _set from "lodash/set";
 import * as Wn from './wn';
 
 //
@@ -6,8 +7,8 @@ import * as Wn from './wn';
 //
 
 const G = globalThis;
-if (!_.get(G, 'Wn')) {
-  _.set(G, 'Wn', Wn);
+if (!_get(G, 'Wn')) {
+  _set(G, 'Wn', Wn);
 }
 
 export * from './wn';

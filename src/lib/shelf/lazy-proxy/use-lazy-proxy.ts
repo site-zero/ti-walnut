@@ -1,5 +1,7 @@
 import { Match, Tmpl, Util, Vars } from '@site0/tijs';
-import _ from 'lodash';
+import _assign from "lodash/assign";
+import _isString from "lodash/isString";
+import _isUndefined from "lodash/isUndefined";
 import { ref } from 'vue';
 import { Walnut } from '../../../core';
 import { WnLazyProxyProps } from './wn-lazy-proxy-types';
@@ -38,7 +40,7 @@ export function useLazyProxy(props: WnLazyProxyProps) {
     _com_conf_update.value = undefined;
   };
   // 采用命令模板
-  if (_.isString(props.loadContext)) {
+  if (_isString(props.loadContext)) {
     let cmdTmpl = Tmpl.parse(props.loadContext);
     loadContext = async () => {
       let cmdText = cmdTmpl.render(props.vars ?? {});
@@ -59,13 +61,13 @@ export function useLazyProxy(props: WnLazyProxyProps) {
   const buildComConf = () => {
     let re: Vars;
     if (props.dynamic) {
-      let ctx = _.assign({}, props.vars, _com_conf_update.value);
+      let ctx = _assign({}, props.vars, _com_conf_update.value);
       re = Util.explainObj(ctx, props.comConf ?? {});
     } else {
       re = Util.jsonClone(props.comConf) ?? {};
     }
     // 自动补充值
-    if (props.autoValue && !_.isUndefined(props.value)) {
+    if (props.autoValue && !_isUndefined(props.value)) {
       re[props.autoValue] = props.value;
     }
     return re;

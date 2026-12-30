@@ -14,7 +14,9 @@ import {
 } from "@site0/ti-walnut";
 import { Alert, I18n, Icons, ImageProps, Util } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _delay from "lodash/delay";
+import _isString from "lodash/isString";
+import _random from "lodash/random";
 import { computed, Ref, ref } from "vue";
 
 export type WnUploaderChooseFilePayload = {
@@ -230,7 +232,7 @@ export function useWnObjUploader(
       _obj.value = Util.jsonClone(input);
     }
     // 需要考虑异步加载
-    else if (_.isString(input)) {
+    else if (_isString(input)) {
       // ID
       if (_input_type === "id") {
         let objId = input;
@@ -387,7 +389,7 @@ export function useWnObjUploader(
       let del_ok = false;
       // 可以的话就真删
       if (can_remove) {
-        _progress.value = _.random(0, 0.8, true);
+        _progress.value = _random(0, 0.8, true);
         if (options?.strict) {
           await Walnut.exec(`rm 'id:${obj.id}'`, { strict: true });
         } else {
@@ -402,7 +404,7 @@ export function useWnObjUploader(
       }
       // 清理状态
       if (del_ok) {
-        _.delay(() => {
+        _delay(() => {
           _progress.value = 0;
           _obj.value = undefined;
           _base64_data.value = undefined;

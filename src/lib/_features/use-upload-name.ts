@@ -4,7 +4,7 @@ import {
   WnUploadNameContext,
 } from "@site0/ti-walnut";
 import { DateTime, Tmpl } from "@site0/tijs";
-import _ from "lodash";
+import _isString from "lodash/isString";
 
 export type WnUploadNameOptions = {
   name?: string | WnUploadFileNameRender;
@@ -35,7 +35,7 @@ export function useUploadName(options: WnUploadNameOptions) {
   return function () {
     let ctx = genContext();
     let name = options.name || "Upload-File-${now}";
-    if (_.isString(name)) {
+    if (_isString(name)) {
       let tmpl = Tmpl.parse(name);
       return tmpl.render(ctx);
     }

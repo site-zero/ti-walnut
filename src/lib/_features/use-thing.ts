@@ -1,6 +1,6 @@
 import { Walnut, WnMetaSaving, WnObj } from "@site0/ti-walnut";
 import { Vars } from "@site0/tijs";
-import _ from "lodash";
+import _omit from "lodash/omit";
 
 export type ThingFeature = WnMetaSaving & {
   get: (id: string) => Promise<WnObj | undefined>;
@@ -56,7 +56,7 @@ export function useThing(thSetIdOrPath: string): ThingFeature {
       throw `update thing need 'id' in meta!`;
     }
     let theId = id.replace(/'/g, "");
-    let input = JSON.stringify(_.omit(meta, ...BUILD_IN_KEYS));
+    let input = JSON.stringify(_omit(meta, ...BUILD_IN_KEYS));
     let cmdText = `thing ${_th_set} update '${theId}' -fields -cqn`;
     let re = await Walnut.exec(cmdText, { as: "text", input });
     if (re.startsWith("{") && re.endsWith("}")) {
@@ -70,7 +70,7 @@ export function useThing(thSetIdOrPath: string): ThingFeature {
    * @returns 创建后对象
    */
   async function create(meta: Vars): Promise<WnObj | undefined> {
-    let input = JSON.stringify(_.omit(meta, "pid", ...BUILD_IN_KEYS));
+    let input = JSON.stringify(_omit(meta, "pid", ...BUILD_IN_KEYS));
     let cmdText = `thing ${_th_set} create -fields -cqn`;
     let re = await Walnut.exec(cmdText, { as: "json", input });
     return re ?? undefined;

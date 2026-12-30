@@ -1,6 +1,6 @@
 <script lang="ts" setup>
   import { FieldRefer, FormProps, TiForm, Vars } from '@site0/tijs';
-  import _ from 'lodash';
+  import _assign from "lodash/assign";
   import { computed } from 'vue';
   import { WnObjMetaProps } from './wn-obj-meta-types';
   //-------------------------------------------------------
@@ -41,7 +41,7 @@
   });
   //-----------------------------------------------------
   const FormConfig = computed(() => {
-    return _.assign(
+    return _assign(
       {
         className: 'cover-parent',
         emptyRoadblock: props.emptyRoadblock,

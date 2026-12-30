@@ -1,6 +1,6 @@
 // use-markdown-front-matter.ts
 import YAML from 'js-yaml';
-import _ from 'lodash';
+import _isEmpty from "lodash/isEmpty";
 import type MarkdownIt from 'markdown-it';
 import type { PluginWithOptions } from 'markdown-it';
 
@@ -74,7 +74,7 @@ const frontMatterPlugin: PluginWithOptions<MarkdownItFrontMatterOptions> = (
     const token = tokens[idx];
     // 仅取token.meta，不做额外解析
     const data = token.meta;
-    if (_.isEmpty(data)) return '';
+    if (_isEmpty(data)) return '';
 
     switch (renderAs) {
       case 'table':

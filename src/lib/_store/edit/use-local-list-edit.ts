@@ -20,7 +20,17 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _concat from "lodash/concat";
+import _defaults from "lodash/defaults";
+import _first from "lodash/first";
+import _forEach from "lodash/forEach";
+import _get from "lodash/get";
+import _isArray from "lodash/isArray";
+import _isEmpty from "lodash/isEmpty";
+import _isNil from "lodash/isNil";
+import _isNumber from "lodash/isNumber";
+import _isString from "lodash/isString";
 import { computed, Ref, ref } from "vue";
 import { join_exec_set_vars } from "./join-exec-set-vars";
 
@@ -161,8 +171,8 @@ export function useLocalListEdit(
    * 获取数据的 ID
    */
   function getRowId(it: SqlResult, index: number): TableRowID {
-    if (_.isString(getId)) {
-      return _.get(it, getId) ?? `row-${index}`;
+    if (_isString(getId)) {
+      return _get(it, getId) ?? `row-${index}`;
     }
     return getId(it, index) ?? `row-${index}`;
   }
@@ -213,9 +223,9 @@ export function useLocalListEdit(
       index = getRowIndex(id);
     }
     let len = remoteList.value?.length || 0;
-    if (_.isNumber(index) && index >= 0 && index < len) {
+    if (_isNumber(index) && index >= 0 && index < len) {
       if (defaultMeta) {
-        _.defaults(meta, defaultMeta);
+        _defaults(meta, defaultMeta);
       }
       remoteList.value![index] = meta;
       return meta;
@@ -228,9 +238,9 @@ export function useLocalListEdit(
   ): SqlResult | undefined {
     let { index, id, defaultMeta } = updateOptions;
     let i = -1;
-    if (!_.isNil(index)) {
+    if (!_isNil(index)) {
       i = index;
-    } else if (!_.isNil(id)) {
+    } else if (!_isNil(id)) {
       i = getRowIndex(id);
     }
     // 采用 index 下标
@@ -238,9 +248,9 @@ export function useLocalListEdit(
       initLocalList();
       if (_local_list.value && i < _local_list.value.length) {
         let re = _local_list.value[i];
-        _.assign(re, delta);
+        _assign(re, delta);
         if (defaultMeta) {
-          _.defaults(re, defaultMeta);
+          _defaults(re, defaultMeta);
         }
         if (setup.autoRemoveItemNilValue) {
           clearItemNilValue({ index: i });
@@ -251,7 +261,7 @@ export function useLocalListEdit(
   }
   //---------------------------------------------
   function insertItemsBefore(items: SqlResult[], atIndex: number) {
-    if (!items || _.isEmpty(items)) {
+    if (!items || _isEmpty(items)) {
       return;
     }
     initLocalList();
@@ -263,7 +273,7 @@ export function useLocalListEdit(
   }
   //---------------------------------------------
   function insertItemsAfter(items: SqlResult[], atIndex: number) {
-    if (!items || _.isEmpty(items)) {
+    if (!items || _isEmpty(items)) {
       return;
     }
     initLocalList();
@@ -279,9 +289,9 @@ export function useLocalListEdit(
   ): SqlResult | undefined {
     let { index, id, defaultMeta } = options;
     let i = -1;
-    if (!_.isNil(index)) {
+    if (!_isNil(index)) {
       i = index;
-    } else if (!_.isNil(id)) {
+    } else if (!_isNil(id)) {
       i = getRowIndex(id);
     }
     // 采用 index 下标
@@ -290,8 +300,8 @@ export function useLocalListEdit(
       if (_local_list.value && i < _local_list.value.length) {
         let li = _local_list.value[i];
         let delKeys = [] as string[];
-        _.forEach(li, (v, k) => {
-          if (_.isNil(v)) {
+        _forEach(li, (v, k) => {
+          if (_isNil(v)) {
             delKeys.push(k);
           }
         });
@@ -331,7 +341,7 @@ export function useLocalListEdit(
   }
   //---------------------------------------------
   function append(...newItems: SqlResult[]) {
-    if (!newItems || _.isEmpty(newItems)) {
+    if (!newItems || _isEmpty(newItems)) {
       return;
     }
     // 自动生成 localList
@@ -343,7 +353,7 @@ export function useLocalListEdit(
   }
   //---------------------------------------------
   function appendItems(items: SqlResult[]) {
-    if (!items || _.isEmpty(items)) {
+    if (!items || _isEmpty(items)) {
       return;
     }
     initLocalList();
@@ -361,7 +371,7 @@ export function useLocalListEdit(
   }
   //---------------------------------------------
   function prepend(...newItems: SqlResult[]) {
-    if (!newItems || _.isEmpty(newItems)) {
+    if (!newItems || _isEmpty(newItems)) {
       return;
     }
     // 自动生成 localList
@@ -373,7 +383,7 @@ export function useLocalListEdit(
   }
   //---------------------------------------------
   function prependItems(items: SqlResult[]) {
-    if (!items || _.isEmpty(items)) {
+    if (!items || _isEmpty(items)) {
       return;
     }
     initLocalList();
@@ -391,31 +401,31 @@ export function useLocalListEdit(
     //console.log('batchUpdate', forIds, meta);
 
     // 全部记录
-    if (_.isNil(forIds)) {
+    if (_isNil(forIds)) {
       for (let i = 0; i < _local_list.value.length; i++) {
         let local = _local_list.value[i];
-        _.assign(local, meta);
+        _assign(local, meta);
       }
       return _local_list.value;
     }
 
     let re: SqlResult[] = [];
     // 某条指定记录
-    if (_.isString(forIds) || _.isNumber(forIds)) {
+    if (_isString(forIds) || _isNumber(forIds)) {
       let reItem = updateItem(meta, { id: forIds });
       if (reItem) {
         re.push(reItem);
       }
     }
     // 一批记录
-    else if (_.isArray(forIds)) {
+    else if (_isArray(forIds)) {
       if (forIds.length > 0) {
         let ids = Util.arrayToMap(forIds);
         for (let i = 0; i < _local_list.value.length; i++) {
           let item = _local_list.value[i];
           let id = getRowId(item, i);
           if (ids.get(id)) {
-            _.assign(item, meta);
+            _assign(item, meta);
             re.push(item);
           }
         }
@@ -432,7 +442,7 @@ export function useLocalListEdit(
     if (_local_list.value) {
       for (let it of _local_list.value) {
         if (am.test(it)) {
-          _.assign(it, meta);
+          _assign(it, meta);
           re.push(it);
         }
       }
@@ -506,10 +516,10 @@ export function useLocalListEdit(
   function removeLocalItems(forIds?: TableRowID | TableRowID[]): SqlResult[] {
     // 防空：1
     if (!forIds) return [];
-    let _for_ids = _.concat([], forIds);
+    let _for_ids = _concat([], forIds);
 
     // 防空：2
-    if (_.isEmpty(_for_ids)) {
+    if (_isEmpty(_for_ids)) {
       return [];
     }
 
@@ -555,10 +565,10 @@ export function useLocalListEdit(
   function removeRemoteItems(forIds?: TableRowID | TableRowID[]): SqlResult[] {
     // 防空：1
     if (!forIds) return [];
-    let _for_ids = _.concat([], forIds);
+    let _for_ids = _concat([], forIds);
 
     // 防空：2
-    if (_.isEmpty(_for_ids)) {
+    if (_isEmpty(_for_ids)) {
       return [];
     }
 
@@ -698,7 +708,7 @@ export function useLocalListEdit(
     }
 
     // 对插入，生成配置
-    if (!_.isEmpty(insertList) && options.insertSql) {
+    if (!_isEmpty(insertList) && options.insertSql) {
       // 额外声明的服务生成变量
       let sets = [] as SqlExecSetVar[];
       join_exec_set_vars(sets, options.insertSet);
@@ -710,7 +720,7 @@ export function useLocalListEdit(
         explain: true,
         reset: true,
         noresult: options.noresult,
-        put: getSqlStr(options.insertPut, _.first(insertList) || {}),
+        put: getSqlStr(options.insertPut, _first(insertList) || {}),
         sets,
       });
     }

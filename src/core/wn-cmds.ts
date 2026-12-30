@@ -1,5 +1,6 @@
 import { AppModalProps, openAppModal } from '@site0/tijs';
-import _ from 'lodash';
+import _assign from "lodash/assign";
+import _omit from "lodash/omit";
 import { WnCmdRunnerProps } from '../lib/view';
 
 export type OpenCmdRunnerOptions = WnCmdRunnerProps & {
@@ -9,8 +10,8 @@ export type OpenCmdRunnerOptions = WnCmdRunnerProps & {
 export async function openCmdRunner(
   options: OpenCmdRunnerOptions
 ): Promise<any> {
-  let comConf = _.omit(options, 'dialog');
-  let dialog: AppModalProps = _.assign({
+  let comConf = _omit(options, 'dialog');
+  let dialog: AppModalProps = _assign({
     icon: 'zmdi-laptop',
     title: 'Run  Command ...',
     type: 'info',

@@ -5,7 +5,8 @@ import {
   TabsLayoutProps,
   Util,
 } from "@site0/tijs";
-import _ from "lodash";
+import _isEmpty from "lodash/isEmpty";
+import _omit from "lodash/omit";
 import { WnObjViewerApi } from "./use-wn-obj-viewer";
 import { WnObjViewerProps } from "./wn-obj-viewer-types";
 
@@ -37,10 +38,10 @@ export function useObjViewerLayout(
     let tab: LayoutBlock | undefined = undefined;
     // 看看用户是否定义了块实现
     if (props.blocks) {
-      tab = _.omit(props.blocks[tabName], "comType", "comConf", "dynamic");
+      tab = _omit(props.blocks[tabName], "comType", "comConf", "dynamic");
     }
     // 采用内置块实现
-    if (_.isEmpty(tab)) {
+    if (_isEmpty(tab)) {
       tab = _BUILTIN_BLOCKS[tabName];
     }
     // 加入标签页

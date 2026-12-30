@@ -38,7 +38,15 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _concat from "lodash/concat";
+import _find from "lodash/find";
+import _get from "lodash/get";
+import _isEmpty from "lodash/isEmpty";
+import _isFunction from "lodash/isFunction";
+import _isNil from "lodash/isNil";
+import _isUndefined from "lodash/isUndefined";
+import _map from "lodash/map";
 import { computed, ref, watch } from "vue";
 import { useObjContentStore } from "../use-obj-content.store";
 import { useSessionStore } from "../use-session.store";
@@ -144,7 +152,7 @@ function defineStdListStore(options: StdListStoreOptions) {
     options ?? { homePath: "~" }
   );
 
-  if (_.isNil(_options.autoRemoveItemNilValue)) {
+  if (_isNil(_options.autoRemoveItemNilValue)) {
     _options.autoRemoveItemNilValue = true;
   }
 
@@ -222,11 +230,11 @@ function defineStdListStore(options: StdListStoreOptions) {
 
   const changed = computed(() => _local.isChanged() || _content.changed.value);
 
-  const isEmpty = computed(() => _.isEmpty(listData.value));
+  const isEmpty = computed(() => _isEmpty(listData.value));
 
-  const isRemoteEmpty = computed(() => _.isEmpty(_remote.value));
+  const isRemoteEmpty = computed(() => _isEmpty(_remote.value));
 
-  const isLocalEmpty = computed(() => _.isEmpty(_local?.localList?.value));
+  const isLocalEmpty = computed(() => _isEmpty(_local?.localList?.value));
 
   const ActionStatus = computed(() => _action_status.value);
 
@@ -244,7 +252,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   });
 
   const LoadStatus = computed((): DataStoreLoadStatus => {
-    if (_.isUndefined(_remote.value)) {
+    if (_isUndefined(_remote.value)) {
       return "unloaded";
     }
     if (_remote.value.length == _query.value.pager?.totalCount) {
@@ -273,7 +281,7 @@ function defineStdListStore(options: StdListStoreOptions) {
     return _local.localList.value || _remote.value || [];
   });
 
-  const hasCurrent = computed(() => !_.isNil(CurrentItem.value));
+  const hasCurrent = computed(() => !_isNil(CurrentItem.value));
 
   const hasChecked = computed(
     () => _checked_ids.value && _checked_ids.value.length > 0
@@ -308,7 +316,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   }
 
   function getItemById(id?: string) {
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       return;
     }
     let index = _local.getRowIndex(id);
@@ -318,7 +326,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   }
 
   function getItemIndex(id: string | null | undefined) {
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       return -1;
     }
     return _local.getRowIndex(id);
@@ -341,7 +349,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   }
 
   function getItemBy(predicate: (it: WnObj, index: number) => boolean) {
-    return _.find(listData.value, predicate);
+    return _find(listData.value, predicate);
   }
 
   function getCurrentItem(): WnObj | undefined {
@@ -411,7 +419,7 @@ function defineStdListStore(options: StdListStoreOptions) {
     currentId?: string | null,
     checkedIds?: string[]
   ) {
-    if (_.isEmpty(checkedIds) && !_.isNil(currentId)) {
+    if (_isEmpty(checkedIds) && !_isNil(currentId)) {
       checkedIds = [currentId];
     }
     if (!checkedIds && currentId) {
@@ -475,7 +483,7 @@ function defineStdListStore(options: StdListStoreOptions) {
    */
   function applyConflicts(cf: ListStoreConflicts) {
     // 用来保持原来的数据顺序
-    let id_list = _.map(listData.value, (it) => getItemId(it) as TableRowID);
+    let id_list = _map(listData.value, (it) => getItemId(it) as TableRowID);
 
     // 处理数据冲突
     let { server, localDiff } = cf;
@@ -558,7 +566,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   // 查询排序
   //-----------------------------------------------------
   function __create_fixed_match(): QueryFilter {
-    if (_.isFunction(_options.fixedMatch)) {
+    if (_isFunction(_options.fixedMatch)) {
       return _options.fixedMatch();
     }
     if (_options.fixedMatch) {
@@ -573,15 +581,15 @@ function defineStdListStore(options: StdListStoreOptions) {
       sorter: {},
       pager: { pageNumber: 1, pageSize: 50 },
     };
-    if (_.isFunction(_options.query)) {
+    if (_isFunction(_options.query)) {
       let q = _options.query();
-      _.assign(re, q);
+      _assign(re, q);
     } else {
-      _.assign(re, _options.query);
+      _assign(re, _options.query);
     }
     // 最后处理一下本地数据
     let local = _keep_query.value.loadObj();
-    _.assign(re, local);
+    _assign(re, local);
     // 搞定
     return re;
   }
@@ -589,7 +597,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   function __gen_query(): SqlQuery {
     let q = Util.jsonClone(_query.value);
     q.filter = q.filter ?? {};
-    _.assign(q.filter, __create_fixed_match());
+    _assign(q.filter, __create_fixed_match());
     if (options.patchQuery) {
       options.patchQuery(q);
     }
@@ -597,18 +605,18 @@ function defineStdListStore(options: StdListStoreOptions) {
   }
 
   function getFilterField(key: string, dft?: any) {
-    return _.get(_query.value.filter, key) ?? dft;
+    return _get(_query.value.filter, key) ?? dft;
   }
 
   function _is_filter_ready(q: SqlQuery): boolean {
-    if (!q || _.isEmpty(q)) return false;
-    if (_.isNil(options.filterReady)) return true;
+    if (!q || _isEmpty(q)) return false;
+    if (_isNil(options.filterReady)) return true;
     const am = Match.parse(options.filterReady);
     return am.test(q);
   }
 
   function setQuery(q: ComboFilterValue) {
-    _.assign(_query.value, q);
+    _assign(_query.value, q);
     __save_local_query();
   }
 
@@ -768,7 +776,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   }
 
   function assignOptions(opt: Partial<StdListStoreOptions>) {
-    _.assign(_options, opt);
+    _assign(_options, opt);
   }
 
   async function setAutoLoadContent(value: boolean) {
@@ -862,11 +870,11 @@ function defineStdListStore(options: StdListStoreOptions) {
    * @returns 返回成功更新的项目数组，如果输入为空则返回空数组
    */
   function updateItem(meta: Vars) {
-    if (_.isEmpty(meta)) {
+    if (_isEmpty(meta)) {
       return undefined;
     }
     let id = getItemId(meta);
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       return undefined;
     }
     return _local.updateItem(meta, { id });
@@ -881,7 +889,7 @@ function defineStdListStore(options: StdListStoreOptions) {
    * @returns 返回成功更新的项目数组，如果输入为空则返回空数组
    */
   function updateItems(meta: Vars[]) {
-    if (_.isEmpty(meta)) {
+    if (_isEmpty(meta)) {
       return [];
     }
     let re: Vars[] = [];
@@ -919,7 +927,7 @@ function defineStdListStore(options: StdListStoreOptions) {
   }
 
   function removeChecked(): WnObj[] {
-    if (hasChecked.value && !_.isEmpty(_checked_ids.value)) {
+    if (hasChecked.value && !_isEmpty(_checked_ids.value)) {
       // 首先查找一下可能是否需要高亮下一个的 ID
       let nextId = _local.getNextRowId(_checked_ids.value) as string;
 
@@ -951,8 +959,8 @@ function defineStdListStore(options: StdListStoreOptions) {
   }
 
   function removeItems(forIds?: string | string[]): WnObj[] {
-    if (!_.isNil(forIds)) {
-      let ids = _.concat([], forIds);
+    if (!_isNil(forIds)) {
+      let ids = _concat([], forIds);
       return _local.removeLocalItems(ids);
     }
 

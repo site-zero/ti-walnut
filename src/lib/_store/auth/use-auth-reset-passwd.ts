@@ -1,5 +1,6 @@
 import { AjaxResult, Alert, IconInput, Prompt } from "@site0/tijs";
-import _ from "lodash";
+import _isEmpty from "lodash/isEmpty";
+import _trim from "lodash/trim";
 import { ref } from "vue";
 import { Walnut } from "../../../..";
 import { _auth_inner_api, AuthStoreOptions } from "./use-auth.store";
@@ -43,7 +44,7 @@ export function useAuthResetPasswd(
   async function doResetPassword() {
     // 检查用户
     let usrs = _users.getCheckedItems();
-    if (_.isEmpty(usrs)) {
+    if (_isEmpty(usrs)) {
       return await Alert("Please select user first", { type: "warn" });
     }
     // 指定新密码
@@ -51,7 +52,7 @@ export function useAuthResetPasswd(
       type: "info",
       position: "top",
     });
-    newpwd = _.trim(newpwd);
+    newpwd = _trim(newpwd);
 
     // 防空
     if (!newpwd) {

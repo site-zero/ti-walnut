@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import _ from "lodash";
+import _forOwn from "lodash/forOwn";
 
 const { localMap } = vi.hoisted(() => ({
   localMap: new Map<string, string>(),
@@ -149,7 +149,7 @@ describe("getRequestInit headers 合并与 signal 优先级（W-SERVER）", () =
       headers: { "X-Custom": "yes" },
     });
     const seen: Record<string, unknown> = {};
-    _.forOwn(init.headers, (val, key) => {
+    _forOwn(init.headers, (val, key) => {
       seen[key] = val;
     });
     expect(seen).toEqual(init.headers);

@@ -1,5 +1,10 @@
 import { FieldStatus, Util, Vars } from '@site0/tijs';
-import _ from 'lodash';
+import _assign from "lodash/assign";
+import _delay from "lodash/delay";
+import _isEmpty from "lodash/isEmpty";
+import _isEqual from "lodash/isEqual";
+import _keys from "lodash/keys";
+import _omit from "lodash/omit";
 import { computed, ComputedRef, Ref, ref } from 'vue';
 import { WnMetaSaving, WnObj, WnObjContentFinger } from "@site0/ti-walnut";
 
@@ -67,7 +72,7 @@ function defineObjMetaStore(options: ObjMetaStoreOptions): ObjMetaStoreFeature {
       //     return false;
       //   }
       //   return true;
-      return isNew() || !_.isEqual(_local.value, _remote.value);
+      return isNew() || !_isEqual(_local.value, _remote.value);
     }
     return false;
   }
@@ -98,7 +103,7 @@ function defineObjMetaStore(options: ObjMetaStoreOptions): ObjMetaStoreFeature {
 
   const isNoEmptyFile = computed(() => {
     let { race, len, sha1 } = metaData.value;
-    return 'FILE' == race && len > 0 && !_.isEmpty(sha1);
+    return 'FILE' == race && len > 0 && !_isEmpty(sha1);
   });
   //---------------------------------------------
   //                 本地方法
@@ -107,7 +112,7 @@ function defineObjMetaStore(options: ObjMetaStoreOptions): ObjMetaStoreFeature {
     if (!_local.value) {
       _local.value = Util.jsonClone(_remote.value ?? {});
     }
-    _.assign(_local.value, meta);
+    _assign(_local.value, meta);
   }
 
   function setMeta(meta: WnObj) {
@@ -134,10 +139,10 @@ function defineObjMetaStore(options: ObjMetaStoreOptions): ObjMetaStoreFeature {
   }
 
   function clearStatus(keys?: string[]) {
-    if (!keys || _.isEmpty(keys)) {
+    if (!keys || _isEmpty(keys)) {
       _status.value = {};
     } else {
-      _status.value = _.omit(_status.value, keys);
+      _status.value = _omit(_status.value, keys);
     }
   }
 
@@ -149,7 +154,7 @@ function defineObjMetaStore(options: ObjMetaStoreOptions): ObjMetaStoreFeature {
       return;
     }
     let diff = Util.getRecordDiff(_remote.value ?? {}, _local.value ?? {});
-    let keys = _.keys(diff);
+    let keys = _keys(diff);
     setStatus(keys, { type: 'pending' });
     // 新建对象
     let meta: WnObj | undefined;
@@ -166,7 +171,7 @@ function defineObjMetaStore(options: ObjMetaStoreOptions): ObjMetaStoreFeature {
     }
 
     setStatus(keys, { type: 'ok' });
-    _.delay(() => {
+    _delay(() => {
       clearStatus();
     }, 500);
 

@@ -8,7 +8,7 @@ import {
   TabsAspect,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _isString from "lodash/isString";
 import { WnUploadFileOptions } from "../../../../core";
 
 export type WnObjViewerEmitter = {
@@ -54,7 +54,7 @@ export type WnObjViewerPartialChange = {
 export function isWnObjViewerPartialChange(
   input: any
 ): input is WnObjViewerPartialChange {
-  return _.isString(input?.setPath);
+  return _isString(input?.setPath);
 }
 
 export type WnObjViewerBlockRouter =

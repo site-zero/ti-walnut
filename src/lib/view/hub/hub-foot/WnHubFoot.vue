@@ -1,6 +1,9 @@
 <script lang="ts" setup>
   import { Be, Dom, I18n, Icons, TI_TIP_API_KEY, TiIcon } from "@site0/tijs";
-  import _ from "lodash";
+  import _isEmpty from "lodash/isEmpty";
+  import _isFunction from "lodash/isFunction";
+  import _isNil from "lodash/isNil";
+  import _isString from "lodash/isString";
   import { computed, inject, onUnmounted, useTemplateRef } from "vue";
   import { useGlobalStatus } from "../../../_features";
   import { useSessionStore } from "../../../_store";
@@ -18,7 +21,7 @@
   const _tip_ids: number[] = [];
   //--------------------------------------------------
   onUnmounted(() => {
-    if (!_.isEmpty(_tip_ids)) {
+    if (!_isEmpty(_tip_ids)) {
       _tip_api!.removeTip(..._tip_ids);
     }
   });
@@ -102,11 +105,11 @@
   function onClickItem(it: DisplayFootPartItem, event: MouseEvent) {
     // console.log('onClickItem', it, event);
     // 指定了自定义事件
-    if (_.isString(it.action)) {
+    if (_isString(it.action)) {
       emit(it.action, it);
       return;
     }
-    if (_.isFunction(it.action)) {
+    if (_isFunction(it.action)) {
       it.action(it);
       return;
     }
@@ -141,17 +144,17 @@
         <dl
           v-if="
             it.text ||
-            !_.isNil(it.value) ||
+            !_isNil(it.value) ||
             it.suffix ||
-            (it.icon && !_.isNil(it.tipId))
+            (it.icon && !_isNil(it.tipId))
           "
           :style="it.style"
           :data-item-key="it.itemKey"
-          :data-tip="!_.isNil(it.tipId) ? `::${it.tipId}` : null"
+          :data-tip="!_isNil(it.tipId) ? `::${it.tipId}` : null"
           @click.left="onClickItem(it, $event)">
           <dt v-if="it.icon"><TiIcon :value="it.icon" /></dt>
           <dt v-if="it.text">{{ I18n.text(it.text) }}</dt>
-          <dd v-if="!_.isNil(it.value)">{{ it.value }}</dd>
+          <dd v-if="!_isNil(it.value)">{{ it.value }}</dd>
           <dd v-if="it.suffix">{{ it.suffix }}</dd>
         </dl>
       </template>

@@ -5,7 +5,11 @@ import {
   TableSelectEmitInfo,
   Util,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _filter from "lodash/filter";
+import _find from "lodash/find";
+import _isString from "lodash/isString";
+import _last from "lodash/last";
 import { computed, ComputedRef, ref } from "vue";
 import { GalleryMode, useWnObj } from "../../..";
 import { WnObj } from "@site0/ti-walnut";
@@ -46,7 +50,7 @@ export function useWnObjBrowserApi(
     if ("worker" == props.loadMode || "puppet" == props.loadMode) {
       return props.loadMode;
     }
-    if (_.isString(props.homePath)) {
+    if (_isString(props.homePath)) {
       return "worker";
     }
     return "puppet";
@@ -69,12 +73,12 @@ export function useWnObjBrowserApi(
   const ShowDetail = computed(() => _show_detail.value);
   //-----------------------------------------------------
   const CurrentObj = computed(() => {
-    return _.find(ObjList.value, { id: _sel_obj.value.currentId });
+    return _find(ObjList.value, { id: _sel_obj.value.currentId });
   });
   //-----------------------------------------------------
   const CheckedObjs = computed(() => {
     let ids = Util.arrayToMap(_sel_obj.value.checkedIds);
-    return _.filter(ObjList.value, (obj) => ids.get(obj.id));
+    return _filter(ObjList.value, (obj) => ids.get(obj.id));
   });
   //-----------------------------------------------------
   const UploadConfig = computed((): WnUploadFileOptions | undefined => {
@@ -94,7 +98,7 @@ export function useWnObjBrowserApi(
       galleryMode: "wall",
       showDetail: false,
     };
-    _.assign(conf, _keep.value.loadObj() || {});
+    _assign(conf, _keep.value.loadObj() || {});
 
     _gallery_mode.value = conf.galleryMode || "wall";
     _show_detail.value = conf.showDetail ?? false;
@@ -165,7 +169,7 @@ export function useWnObjBrowserApi(
       // 每次重载按当前 homePath 创建同一实例，供子对象与祖先查询共用
       const objApi = useWnObj(props.homePath || "~");
       await Promise.all([_load_obj_list(objApi), _load_obj_path(objApi)]);
-      let obj = _.last(_obj_path.value);
+      let obj = _last(_obj_path.value);
       if (obj) {
         _current_dir_id.value = obj.id;
       } else {

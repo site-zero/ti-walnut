@@ -1,5 +1,5 @@
 import { ActionBarProps } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
 import { WnObjTitleApi } from "./use-wn-obj-title-api";
 import { WnObjTitleProps } from "./wn-obj-title-types";
 
@@ -21,5 +21,5 @@ export function useWnObjTitleActions(
     items: ["EDIT"],
   };
 
-  return _.assign(re, props.actionBar);
+  return _assign(re, props.actionBar);
 }

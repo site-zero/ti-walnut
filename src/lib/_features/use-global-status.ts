@@ -5,7 +5,7 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
 import { computed, ref } from "vue";
 
 const debug = false;
@@ -99,7 +99,7 @@ function defineGlobalStatus() {
 
   function resetData() {
     if (debug) console.log("resetData");
-    _.assign(_data.value, {
+    _assign(_data.value, {
       appLoading: false,
       loading: false,
       saving: false,
@@ -115,7 +115,7 @@ function defineGlobalStatus() {
 
   function setData(delta: Partial<GlobalStatus>) {
     if (debug) console.log("setData", { ...delta });
-    _.assign(_data.value, delta);
+    _assign(_data.value, delta);
   }
 
   function setProcessing(processing: string | boolean) {
@@ -124,7 +124,7 @@ function defineGlobalStatus() {
 
   function updateProcess(process: Partial<ProcessProps>) {
     if (_data.value.process) {
-      _.assign(_data.value.process, process);
+      _assign(_data.value.process, process);
     }
   }
 

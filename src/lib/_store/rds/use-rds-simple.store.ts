@@ -18,7 +18,16 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _find from "lodash/find";
+import _get from "lodash/get";
+import _isEmpty from "lodash/isEmpty";
+import _isFunction from "lodash/isFunction";
+import _isNil from "lodash/isNil";
+import _isString from "lodash/isString";
+import _isUndefined from "lodash/isUndefined";
+import _mapKeys from "lodash/mapKeys";
+import _merge from "lodash/merge";
 import { computed, reactive, ref } from "vue";
 import {
   RdsQueryPrefixAppender,
@@ -58,7 +67,7 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
   //              固定查询条件
   //---------------------------------------------
   function __create_fixed_match(): QueryFilter {
-    if (_.isFunction(options.fixedMatch)) {
+    if (_isFunction(options.fixedMatch)) {
       return options.fixedMatch();
     }
     if (options.fixedMatch) {
@@ -67,7 +76,7 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
     return {};
   }
   function __create_default_filter(): QueryFilter {
-    if (_.isFunction(options.defaultFilter)) {
+    if (_isFunction(options.defaultFilter)) {
       return options.defaultFilter();
     }
     if (options.defaultFilter) {
@@ -84,22 +93,22 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
       sorter: {},
       pager: { pageNumber: 1, pageSize: 50 },
     };
-    if (_.isFunction(options.query)) {
+    if (_isFunction(options.query)) {
       let q = options.query();
-      _.assign(re, q);
+      _assign(re, q);
     } else {
-      _.assign(re, options.query);
+      _assign(re, options.query);
     }
     // 最后处理一下本地数据
     let local = _keep_query.loadObj();
     if (local?.filter) {
       re.filter = local?.filter;
     }
-    if (!_.isEmpty(local?.sorter)) {
+    if (!_isEmpty(local?.sorter)) {
       re.sorter = local?.sorter;
     }
     if (local?.pager) {
-      _.merge(re.pager, local.pager);
+      _merge(re.pager, local.pager);
     }
 
     // 搞定
@@ -116,7 +125,7 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
       return (key) => key;
     }
     // 完全自定义
-    if (_.isFunction(prefix)) {
+    if (_isFunction(prefix)) {
       return prefix;
     }
     // 采用定制规则
@@ -158,10 +167,10 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
       return newKey;
     };
     if (query.filter) {
-      query.filter = _.mapKeys(query.filter, use_appender);
+      query.filter = _mapKeys(query.filter, use_appender);
     }
     if (query.sorter) {
-      query.sorter = _.mapKeys(query.sorter, use_appender);
+      query.sorter = _mapKeys(query.sorter, use_appender);
     }
   }
   //---------------------------------------------
@@ -204,9 +213,9 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
   //---------------------------------------------
   //                 组合其他特性
   //---------------------------------------------
-  const isEmpty = computed(() => _.isEmpty(_remote.value));
+  const isEmpty = computed(() => _isEmpty(_remote.value));
   //---------------------------------------------
-  const hasCurrent = computed(() => !_.isNil(_current_id.value));
+  const hasCurrent = computed(() => !_isNil(_current_id.value));
   const hasChecked = computed(
     () => _checked_ids.value && _checked_ids.value.length > 0
   );
@@ -224,7 +233,7 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
   });
   //---------------------------------------------
   const LoadStatus = computed((): DataStoreLoadStatus => {
-    if (_.isUndefined(_remote.value)) {
+    if (_isUndefined(_remote.value)) {
       return "unloaded";
     }
     if (_remote.value.length == query.pager?.totalCount) {
@@ -255,14 +264,14 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
     it: SqlResult,
     index: number = -1
   ): TableRowID | undefined {
-    if (_.isString(getId)) {
-      return _.get(it, getId) ?? `row-${index}`;
+    if (_isString(getId)) {
+      return _get(it, getId) ?? `row-${index}`;
     }
     return getId(it, index) ?? `row-${index}`;
   }
   //---------------------------------------------
   function getItemById(id?: TableRowID) {
-    if (_.isNil(id) || !_remote.value) {
+    if (_isNil(id) || !_remote.value) {
       return;
     }
     let index = getItemIndex(id);
@@ -292,7 +301,7 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
   }
   //---------------------------------------------
   function getItemBy(predicate: (it: SqlResult, index: number) => boolean) {
-    return _.find(_remote.value, predicate);
+    return _find(_remote.value, predicate);
   }
   //---------------------------------------------
   function getCurrentItem(): SqlResult | undefined {
@@ -341,7 +350,7 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
   }
   //---------------------------------------------
   function getFilterField(key: string, dft?: any) {
-    return _.get(query.filter, key) ?? dft;
+    return _get(query.filter, key) ?? dft;
   }
   //---------------------------------------------
   // 选择方法
@@ -364,7 +373,7 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
     currentId?: TableRowID | null,
     checkedIds?: TableRowID[]
   ) {
-    if (_.isEmpty(checkedIds) && !_.isNil(currentId)) {
+    if (_isEmpty(checkedIds) && !_isNil(currentId)) {
       checkedIds = [currentId];
     }
     _current_id.value = currentId ?? undefined;
@@ -392,9 +401,9 @@ export function defineRdsSimpleStore(options: RdsStoreDefination) {
   function __gen_query(): SqlQuery {
     let q = Util.jsonClone(query);
     q.filter = q.filter ?? {};
-    _.assign(q.filter, __create_fixed_match());
+    _assign(q.filter, __create_fixed_match());
     q.filter = Util.filterRecordNilValueDeeply(q.filter);
-    if (_.isEmpty(q.filter)) {
+    if (_isEmpty(q.filter)) {
       q.filter = __create_default_filter();
     }
     return q;

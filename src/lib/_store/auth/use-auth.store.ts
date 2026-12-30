@@ -1,5 +1,7 @@
 import { jsonClone, Str, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _isEmpty from "lodash/isEmpty";
+import _isNumber from "lodash/isNumber";
+import _isUndefined from "lodash/isUndefined";
 import { computed, ComputedRef } from "vue";
 import {
   GlobalStatusApi,
@@ -230,7 +232,7 @@ export function useAuthStore(options: AuthStoreOptions) {
   //---------------------------------------------
   const listData = computed(() => {
     let list = jsonClone(_Main.value?.listData.value);
-    if (!list || _.isEmpty(list)) {
+    if (!list || _isEmpty(list)) {
       return list;
     }
     if ("user" == mainObjType) {
@@ -258,7 +260,7 @@ export function useAuthStore(options: AuthStoreOptions) {
     if ("user" == mainObjType) {
       //..................................
       // 修改了 roles 的话，需要更新关联关系
-      if (!_.isUndefined(delta.roles)) {
+      if (!_isUndefined(delta.roles)) {
         let new_role_grps = Str.splitIgnoreBlank(delta.roles);
         //console.log("delta.roles = ", new_role_grps);
         delete delta.roles;
@@ -271,7 +273,7 @@ export function useAuthStore(options: AuthStoreOptions) {
       }
       //..................................
       // 修改了 domainRoleValue 就需要改掉主组的关系
-      if (_.isNumber(delta.domainRoleValue)) {
+      if (_isNumber(delta.domainRoleValue)) {
         let uid = _users.currentId.value;
         let unm = _users.CurrentItem.value?.nm;
         let grp = session.data.mainGroup;
@@ -298,7 +300,7 @@ export function useAuthStore(options: AuthStoreOptions) {
       }
       //..................................
       // 其他的就直接更新
-      if (!_.isEmpty(delta)) {
+      if (!_isEmpty(delta)) {
         _users.updateCurrent(delta);
       }
       //..................................

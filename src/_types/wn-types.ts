@@ -1,4 +1,5 @@
-import _ from "lodash";
+import _isBoolean from "lodash/isBoolean";
+import _isString from "lodash/isString";
 
 export type AjaxResult = {
   ok: boolean;
@@ -8,7 +9,7 @@ export type AjaxResult = {
 };
 
 export function isAjaxResult(re: any): re is AjaxResult {
-  if (re && _.isBoolean(re.ok)) {
+  if (re && _isBoolean(re.ok)) {
     return true;
   }
   return false;
@@ -20,9 +21,9 @@ export function isWnObj(obj: any): obj is WnObj {
   return (
     obj &&
     typeof obj === "object" &&
-    _.isString(obj.id) &&
+    _isString(obj.id) &&
     /^(DIR|FILE)$/.test(obj.race) &&
-    _.isString(obj.nm)
+    _isString(obj.nm)
   );
 }
 

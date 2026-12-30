@@ -1,7 +1,7 @@
 import { openAppModal, StrOptionItem, TiStore } from "@site0/tijs";
 
 import { WnSetupThemeProps } from "@site0/ti-walnut";
-import _ from "lodash";
+import _trim from "lodash/trim";
 
 export type WnGUIThemeOptions = {
   themeKey?: string;
@@ -16,7 +16,7 @@ export function useWnGUITheme(options?: WnGUIThemeOptions) {
   // 主题相关的接口
   //
   function getTheme() {
-    return _.trim(document.documentElement.className);
+    return _trim(document.documentElement.className);
   }
 
   function setTheme(themeName: string) {
@@ -24,7 +24,7 @@ export function useWnGUITheme(options?: WnGUIThemeOptions) {
   }
 
   function saveTheme() {
-    const themeName = _.trim(document.documentElement.className);
+    const themeName = _trim(document.documentElement.className);
 
     if (themeName) {
       TiStore.local.set(themeKey, themeName);

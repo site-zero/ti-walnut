@@ -1,5 +1,7 @@
 import { TipBoxProps, Util } from '@site0/tijs';
-import _ from 'lodash';
+import _assign from "lodash/assign";
+import _isNil from "lodash/isNil";
+import _isString from "lodash/isString";
 import { GlobalStatus, UserSession } from "@site0/ti-walnut";
 import { tip_maker_DT_UTC } from './tip-maker/tip-maker-DT-UTC';
 import { tip_maker_OBJ_MD } from './tip-maker/tip-maker-OBJ-MD';
@@ -46,7 +48,7 @@ export function useHubFootTips(props: HubFootTipsProps) {
 
   // 用户自定义的 tipMaker
   if (props.tipMakers) {
-    _.assign(_makers, props.tipMakers);
+    _assign(_makers, props.tipMakers);
   }
 
   return (
@@ -58,12 +60,12 @@ export function useHubFootTips(props: HubFootTipsProps) {
     // if (/^->Shipment/.test(tip?.content as string)) {
     //   console.log(tip, value);
     // }
-    if (!tip || _.isNil(rawValue)) {
+    if (!tip || _isNil(rawValue)) {
       return;
     }
 
     // 采用 Maker 的方式
-    if (_.isString(tip)) {
+    if (_isString(tip)) {
       let [func_name, title] = tip.split('=');
       let make = _makers[func_name];
       if (!make) {

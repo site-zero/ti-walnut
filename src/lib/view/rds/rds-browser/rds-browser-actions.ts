@@ -1,5 +1,5 @@
 import { ActionBarItem, ActionBarProps } from '@site0/tijs';
-import _ from 'lodash';
+import _assign from "lodash/assign";
 import { RdsBrowserApi, RdsBrowserProps } from './rds-browser-types';
 
 export function useRdsBrowserActions(
@@ -62,7 +62,7 @@ export function useRdsBrowserActions(
     }
   );
 
-  let actionBar: ActionBarProps = _.assign(
+  let actionBar: ActionBarProps = _assign(
     {
       style: {
         padding: 'var(--ti-gap-m)',

@@ -1,7 +1,7 @@
 import { WnObj, WnObjContentFinger } from "@site0/ti-walnut";
 import { ObjDataStatus, Util, Vars } from "@site0/tijs";
 import { diffLines } from "diff";
-import _ from "lodash";
+import _isNil from "lodash/isNil";
 import { computed, ref } from "vue";
 import { useWnObj } from "../_features/use-wn-obj";
 
@@ -30,7 +30,7 @@ export function useObjContentStore() {
    * @returns
    */
   function isChanged() {
-    if (!_.isNil(_local.value)) {
+    if (!_isNil(_local.value)) {
       return _local.value != _remote.value;
     }
     return false;
@@ -140,7 +140,7 @@ export function useObjContentStore() {
     // 执行
     _status.value = "loading";
     let re = await _obj.loadContent(path);
-    if (_.isNil(re)) {
+    if (_isNil(re)) {
       re = "";
     }
     _remote.value = re;

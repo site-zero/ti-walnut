@@ -1,6 +1,7 @@
 import { Walnut } from "@site0/ti-walnut";
 import { AjaxResult, Alert, AlertError, Alg, Prompt } from "@site0/tijs";
-import _ from "lodash";
+import _delay from "lodash/delay";
+import _trim from "lodash/trim";
 
 type SignInByAnotherUserOptions = {
   loginSitePath?: string | null | undefined;
@@ -19,7 +20,7 @@ export async function sign_in_by_another_user(
     let _name = await Prompt("Input the User you want to Login", {
       type: "primary",
     });
-    let newName = _.trim(_name).replaceAll(/['"]/g, "");
+    let newName = _trim(_name).replaceAll(/['"]/g, "");
     // 用户取消
     if (!newName) {
       return;
@@ -39,7 +40,7 @@ export async function sign_in_by_another_user(
 
     // 如果成功，不管怎么样，刷新一下页面
     if (re.ok) {
-      _.delay(() => {
+      _delay(() => {
         window.location.reload();
       }, 300);
     } else {

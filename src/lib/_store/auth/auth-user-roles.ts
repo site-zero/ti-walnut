@@ -1,5 +1,9 @@
 import { Alg, jsonClone, Str, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _concat from "lodash/concat";
+import _isArray from "lodash/isArray";
+import _isEmpty from "lodash/isEmpty";
+import _isNumber from "lodash/isNumber";
+import _isString from "lodash/isString";
 import {
   getUserRoleName,
   getUserRoleValue,
@@ -49,7 +53,7 @@ export function append_current_user_role_mappings_as(
   roleType: UserRoleType = "MEMBER"
 ) {
   // 防空
-  if (_.isEmpty(grps)) {
+  if (_isEmpty(grps)) {
     return;
   }
   const { _users, _user_role_mappings } = api;
@@ -92,7 +96,7 @@ export function clear_current_user_role_mappings(
   }
 
   // 准备排除的组
-  let ex_grps = _.isEmpty(expectGroups) ? [] : _.concat([], expectGroups);
+  let ex_grps = _isEmpty(expectGroups) ? [] : _concat([], expectGroups);
 
   // 找到全部当前用户的映射
   let usrRoles = _user_role_mappings.findItemsBy((it) => {
@@ -134,7 +138,7 @@ export function get_user_role_grps(
   expectGroups?: string[] | string
 ): string[] {
   // 准备排除的组
-  let ex_grps = _.isEmpty(expectGroups) ? [] : _.concat([], expectGroups);
+  let ex_grps = _isEmpty(expectGroups) ? [] : _concat([], expectGroups);
 
   let urMappings = get_user_roles(api, uid);
   return to_user_role_grps(urMappings).filter(
@@ -166,9 +170,9 @@ export function any_to_user_role_mapping(mappingItem: Vars): UserRoleMapping {
   // 追求对 privileges 的最大兼容性
   let pvg = mappingItem.privileges || [];
   let privileges: string[] = [];
-  if (_.isString(pvg)) {
+  if (_isString(pvg)) {
     privileges = Str.splitIgnoreBlank(pvg);
-  } else if (_.isArray(pvg)) {
+  } else if (_isArray(pvg)) {
     privileges = pvg;
   }
 
@@ -199,7 +203,7 @@ export function gen_user_role_mapping(
   // 自动分析 roleTypeName/Value
   let roleType: UserRoleType;
   let roleValue: number;
-  if (_.isNumber(role)) {
+  if (_isNumber(role)) {
     roleValue = toUserRoleValue(role, 0);
     roleType = getUserRoleName(roleValue, "GUEST");
   } else {

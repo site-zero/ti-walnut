@@ -1,6 +1,13 @@
 import { BlockEvent, TabChangeEvent, Util, Vars } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _get from "lodash/get";
+import _isArray from "lodash/isArray";
+import _isFunction from "lodash/isFunction";
+import _isNil from "lodash/isNil";
+import _isString from "lodash/isString";
+import _merge from "lodash/merge";
+import _set from "lodash/set";
 import { isObjContentEditable } from "../../../../core";
 import {
   isWnObjViewerEmitEventName,
@@ -45,7 +52,7 @@ export function useWnObjViewer(
   function onTabChange(event: TabChangeEvent) {
     //console.log('onTabChange', event, 'content' == event.to.value);
     let _show_content = false;
-    if (_.isArray(props.contentTab)) {
+    if (_isArray(props.contentTab)) {
       _show_content = props.contentTab.indexOf(event.to.value) >= 0;
     } else {
       _show_content = event.to.value == props.contentTab;
@@ -61,9 +68,9 @@ export function useWnObjViewer(
   function onContentChange(content: any) {
     //console.log('onContentChange', content);
     let str: string;
-    if (_.isNil(content)) {
+    if (_isNil(content)) {
       str = "";
-    } else if (_.isString(content)) {
+    } else if (_isString(content)) {
       str = content;
     } else {
       if (props.formatJsonIndent) {
@@ -122,21 +129,21 @@ export function useWnObjViewer(
       let newData = Util.jsonClone(payload.ContentData);
       // 深层合并对应键的对象
       if ("merge" == handler.setMode) {
-        _.merge(_.get(newData, handler.setPath), data);
+        _merge(_get(newData, handler.setPath), data);
       }
       // 浅层合并对应键的对象
       else if ("assign" == handler.setMode) {
-        _.assign(_.get(newData, handler.setPath), data);
+        _assign(_get(newData, handler.setPath), data);
       }
       // 直接设置
       else {
-        _.set(newData, handler.setPath, data);
+        _set(newData, handler.setPath, data);
       }
 
       onContentChange(newData);
     }
     // 指定事件的处理函数
-    else if (_.isFunction(handler)) {
+    else if (_isFunction(handler)) {
       handler(payload, emit);
     }
     // 无法找到处理函数

@@ -1,5 +1,6 @@
 import { SqlExecSetVar } from "@site0/ti-walnut";
-import _ from "lodash";
+import _isArray from "lodash/isArray";
+import _isFunction from "lodash/isFunction";
 
 export type SqlInsertSet =
   | SqlExecSetVar
@@ -16,7 +17,7 @@ export function join_exec_set_vars(
   }
   let tidiedSet: SqlExecSetVar[] | SqlExecSetVar | undefined = undefined;
   // 定制函数
-  if (_.isFunction(insertSet)) {
+  if (_isFunction(insertSet)) {
     tidiedSet = insertSet();
   }
   // 直接指定的数值
@@ -25,7 +26,7 @@ export function join_exec_set_vars(
   }
 
   // 数组
-  if (_.isArray(tidiedSet)) {
+  if (_isArray(tidiedSet)) {
     sets.push(...tidiedSet);
   }
   // 只有一个对象

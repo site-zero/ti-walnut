@@ -9,7 +9,11 @@ import {
   Vars,
 } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _isEmpty from "lodash/isEmpty";
+import _isNil from "lodash/isNil";
+import _isString from "lodash/isString";
+import _keys from "lodash/keys";
+import _upperCase from "lodash/upperCase";
 import { FootTipMaker } from "../use-hub-foot-tips";
 
 export const tip_maker_OBJ_INFO: FootTipMaker = (
@@ -28,7 +32,7 @@ export const tip_maker_OBJ_INFO: FootTipMaker = (
   let objIconHtml = Icons.fontIconHtml(objIconObj);
 
   // 准备获取字段名的函数
-  const TT = (key: string) => I18n.get("wn-obj-" + key, _.upperCase(key));
+  const TT = (key: string) => I18n.get("wn-obj-" + key, _upperCase(key));
 
   // 准备标题
   let titleHtml = "";
@@ -43,7 +47,7 @@ export const tip_maker_OBJ_INFO: FootTipMaker = (
   // 循环对象字段，收集标准字段，其他非标准字段将收缩到一个 JSON 对象里
   let stdFields: Vars = {};
   let moreMeta: Vars = {};
-  for (let key of _.keys(obj)) {
+  for (let key of _keys(obj)) {
     // 非标准字段收缩到一个 JSON 对象里
     if (
       !/^(id|nm|title|icon|thumb|race|tp|mime|len|sha1|ct|lm|expi|c|g|m|md|d[01])$/.test(
@@ -51,7 +55,7 @@ export const tip_maker_OBJ_INFO: FootTipMaker = (
       )
     ) {
       let val = obj[key];
-      if (!_.isNil(val)) {
+      if (!_isNil(val)) {
         moreMeta[key] = obj[key];
       }
       continue;
@@ -101,7 +105,7 @@ export const tip_maker_OBJ_INFO: FootTipMaker = (
     }
   }
   // 最后附加上更多 JSON
-  if (!_.isEmpty(moreMeta)) {
+  if (!_isEmpty(moreMeta)) {
     infoHtml.push(
       `<tr><td style="padding:0; position:relative" nowrap colspan="2">
       <button class="foot-more-info-copy" style="
@@ -113,9 +117,9 @@ export const tip_maker_OBJ_INFO: FootTipMaker = (
         moreMeta,
         function (k, v) {
           if (!k) return v;
-          if (_.isNil(v)) return undefined;
+          if (_isNil(v)) return undefined;
           if (/^(passwd|salt)$/.test(k)) return "******";
-          if (_.isString(v) && v.length > 32) {
+          if (_isString(v) && v.length > 32) {
             return v.substring(0, 30) + "...";
           }
           return v;

@@ -23,7 +23,10 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _isEmpty from "lodash/isEmpty";
+import _isFunction from "lodash/isFunction";
+import _isNil from "lodash/isNil";
 import { computed, ref } from "vue";
 
 const debug = false;
@@ -66,7 +69,7 @@ function defineRdsMetaStore(options: RdsMetaStoreOptions) {
   //const _filter = ref<QueryFilter>(options.filter);
   //---------------------------------------------
   const hasRemoteMeta = computed(() => {
-    if (!_remote.value || _.isEmpty(_remote.value)) {
+    if (!_remote.value || _isEmpty(_remote.value)) {
       return false;
     }
     return true;
@@ -116,7 +119,7 @@ function defineRdsMetaStore(options: RdsMetaStoreOptions) {
   }
 
   function updateRemoteMeta(delta: SqlResult) {
-    _.assign(_remote.value, delta);
+    _assign(_remote.value, delta);
   }
 
   function dropChange() {
@@ -154,7 +157,7 @@ function defineRdsMetaStore(options: RdsMetaStoreOptions) {
     if (options.isNew) {
       return options.isNew(MetaData);
     }
-    return _.isEmpty(_remote.value);
+    return _isEmpty(_remote.value);
   }
 
   function makeChanges(): SqlMakeChangeResult {
@@ -240,7 +243,7 @@ function defineRdsMetaStore(options: RdsMetaStoreOptions) {
   //                  帮助函数
   //---------------------------------------------
   function __gen_filter(): QueryFilter {
-    if (_.isFunction(options.filter)) {
+    if (_isFunction(options.filter)) {
       return options.filter();
     }
 
@@ -249,8 +252,8 @@ function defineRdsMetaStore(options: RdsMetaStoreOptions) {
   }
   //---------------------------------------------
   function _is_filter_ready(flt: QueryFilter): boolean {
-    if (!flt || _.isEmpty(flt)) return false;
-    if (_.isNil(options.filterReady)) return true;
+    if (!flt || _isEmpty(flt)) return false;
+    if (_isNil(options.filterReady)) return true;
     const am = Match.parse(options.filterReady);
     return am.test(flt);
   }

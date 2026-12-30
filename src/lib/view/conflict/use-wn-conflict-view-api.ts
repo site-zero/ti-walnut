@@ -1,5 +1,8 @@
 import { ConflictItem, ConflictItemValue } from "@site0/tijs";
-import _ from "lodash";
+import _forEach from "lodash/forEach";
+import _isFunction from "lodash/isFunction";
+import _map from "lodash/map";
+import _upperCase from "lodash/upperCase";
 import { computed } from "vue";
 import {
   WnConflictFieldInfo,
@@ -16,12 +19,12 @@ export function useWnConflictViewApi(props: WnConflictViewProps) {
   //-----------------------------------------------------
   let getSectionTitle: (key: string) => string;
   if (!props.sectionTitle) {
-    getSectionTitle = (key) => _.upperCase(key);
-  } else if (_.isFunction(props.sectionTitle)) {
+    getSectionTitle = (key) => _upperCase(key);
+  } else if (_isFunction(props.sectionTitle)) {
     getSectionTitle = props.sectionTitle as (key: string) => string;
   } else {
     let _sec_titles = props.sectionTitle as Record<string, string>;
-    getSectionTitle = (key) => _sec_titles[key] || _.upperCase(key);
+    getSectionTitle = (key) => _sec_titles[key] || _upperCase(key);
   }
   //-----------------------------------------------------
   // 分析参数: 字段标题
@@ -41,7 +44,7 @@ export function useWnConflictViewApi(props: WnConflictViewProps) {
   //-----------------------------------------------------
   const DisplayItems = computed(() => {
     let re: WnConflictSectionInfo[] = [];
-    _.forEach(props.value, (citems, key) => {
+    _forEach(props.value, (citems, key) => {
       let items: WnConflictItemInfo[] = [];
       for (let cit of citems) {
         let itinfo = __to_item_info(key, cit);
@@ -68,7 +71,7 @@ export function useWnConflictViewApi(props: WnConflictViewProps) {
       href: item.href,
       myDiffType: item.myDiffType,
       taDiffType: item.taDiffType,
-      fields: _.map(item.fields, (v, k) => {
+      fields: _map(item.fields, (v, k) => {
         return __to_field_info(sectionKey, k, v);
       }),
     };

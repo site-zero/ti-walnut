@@ -1,6 +1,7 @@
 <script lang="ts" setup>
   import { ImageProps, TiUploadTile, UploadTileProps } from "@site0/tijs";
-  import _ from "lodash";
+  import _assign from "lodash/assign";
+  import _omit from "lodash/omit";
   import { computed, ref, watch } from "vue";
   import { WnObj } from "@site0/ti-walnut";
   import { useWnObjUploader, WnObjUploaderEmitter } from "../../_features";
@@ -21,14 +22,14 @@
   );
   //-----------------------------------------------------
   const TileConfig = computed(() => {
-    let re: UploadTileProps = { ..._.omit(props, ["value", "valueType"]) };
+    let re: UploadTileProps = { ..._omit(props, ["value", "valueType"]) };
     // 如果出错，显示一个错误类型
     if (Uploader.value.isInvalid.value) {
       re.type = "danger";
       re.tip = Uploader.value.FailMessage.value;
     }
     // 这里拼装上对象显示
-    re.preview = _.assign(
+    re.preview = _assign(
       {
         objectFit: "cover",
       } as ImageProps,
@@ -53,7 +54,7 @@
 
     // 再拼装上上传进度
     if (Uploader.value.isUploading.value && Uploader.value.Progress.value > 0) {
-      re.progress = _.assign({}, props.progress);
+      re.progress = _assign({}, props.progress);
       re.progress.value = Uploader.value.Progress.value;
     }
     //re.progress = { value: 0.8 };

@@ -1,6 +1,7 @@
 import { KeepInfo, Util, Vars } from "@site0/tijs";
 import { isWnObj, SqlQuery, WnObj } from "@site0/ti-walnut";
-import _ from "lodash";
+import _isFunction from "lodash/isFunction";
+import _isString from "lodash/isString";
 import { auto_create_obj } from "./auto-create-home";
 
 /**
@@ -99,7 +100,7 @@ export async function std_reload_home(setup: ReloadHomeSetup): Promise<void> {
   let { homePath, autoCreateHome, indexPath, dataPath } = setup;
 
   let home: string | WnObj;
-  if (_.isFunction(homePath)) {
+  if (_isFunction(homePath)) {
     home = homePath();
   } else {
     home = homePath;
@@ -115,7 +116,7 @@ export async function std_reload_home(setup: ReloadHomeSetup): Promise<void> {
 
   // 防空:自动创建
   if (!oHome) {
-    if (autoCreateHome && _.isString(homePath)) {
+    if (autoCreateHome && _isString(homePath)) {
       oHome = await auto_create_obj(homePath);
     }
   }

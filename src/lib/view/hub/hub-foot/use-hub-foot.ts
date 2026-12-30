@@ -1,6 +1,8 @@
 import { GlobalStatusApi, SessionStore } from "@site0/ti-walnut";
 import { CssUtils, TipsApi, useValuePipe, Util } from "@site0/tijs";
-import _ from "lodash";
+import _forEach from "lodash/forEach";
+import _isFunction from "lodash/isFunction";
+import _omit from "lodash/omit";
 import { FootValueContext, useHubFootTips } from "./use-hub-foot-tips";
 import {
   DisplayFootPart,
@@ -64,11 +66,11 @@ export function useHutFoot(
     let re = {
       index,
       itemKey: `${partKey}-item-${index}`,
-      ..._.omit(item, "tip", "icon"),
+      ..._omit(item, "tip", "icon"),
     } as DisplayFootPartItem;
 
     // 准备 Icon
-    if (_.isFunction(item.icon)) {
+    if (_isFunction(item.icon)) {
       re.icon = item.icon(ctx);
     }
     // 直接指定了 icon
@@ -113,7 +115,7 @@ export function useHutFoot(
     } as DisplayFootPart;
 
     // 准备 Icon
-    if (_.isFunction(part.icon)) {
+    if (_isFunction(part.icon)) {
       displayPart.icon = part.icon();
     }
     // 直接指定了 icon
@@ -161,7 +163,7 @@ export function useHutFoot(
   // 准备构建返回值
   //-----------------------------------------------
   const parts: DisplayFootPart[] = [];
-  _.forEach(props.parts, (fp, index) => {
+  _forEach(props.parts, (fp, index) => {
     parts.push(buildPart(fp, index));
   });
   return parts;

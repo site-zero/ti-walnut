@@ -1,5 +1,5 @@
 import { Match, SideBarItem, TiMatch, Util } from '@site0/tijs';
-import _ from 'lodash';
+import _isEmpty from "lodash/isEmpty";
 import { computed, ref } from 'vue';
 import { Walnut } from '../../core';
 import { UserSidebar } from "@site0/ti-walnut";;
@@ -41,7 +41,7 @@ export function useSidebar() {
 
   function getItemBy(match: Partial<SideBarItem>): SideBarItem | undefined {
     let N = _sidebar.value?.sidebar.length ?? 0;
-    if (N <= 0 || _.isEmpty(match)) {
+    if (N <= 0 || _isEmpty(match)) {
       return;
     }
     let am = Match.parse(match);

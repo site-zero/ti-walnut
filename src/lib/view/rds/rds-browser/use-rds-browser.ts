@@ -14,7 +14,13 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _defaults from "lodash/defaults";
+import _get from "lodash/get";
+import _isFunction from "lodash/isFunction";
+import _isNil from "lodash/isNil";
+import _isPlainObject from "lodash/isPlainObject";
+import _isString from "lodash/isString";
 import { computed } from "vue";
 import {
   KeepTarget,
@@ -33,7 +39,7 @@ export function getKeepName(
   if (props.keepName) {
     let keepAt = ["WnRdsBrowser", props.keepName, key].join("-");
     let keepMode =
-      _.get(props.keepModes, key) ?? props.defaultKeepMode ?? "local";
+      _get(props.keepModes, key) ?? props.defaultKeepMode ?? "local";
     // 保存模式
     if (!keepMode || "no-keep" == keepMode) {
       return;
@@ -86,7 +92,7 @@ export function useRdsBrowser(
   //--------------------------------------------------
   const DefaultFilterQuery = computed(() => {
     let flt = props.dataStore.query;
-    if (_.isFunction(flt)) {
+    if (_isFunction(flt)) {
       return flt();
     }
     return flt;
@@ -104,7 +110,7 @@ export function useRdsBrowser(
   // 控件: 过滤器
   //--------------------------------------------------
   const DataFilterConfig = computed(() => {
-    return _.defaults({}, props.filter, {
+    return _defaults({}, props.filter, {
       layout: "oneline",
       keepMajor: getKeepName(props, "Filter-Major"),
       value: {
@@ -129,7 +135,7 @@ export function useRdsBrowser(
   // 控件: 表格
   //--------------------------------------------------
   const DataTableConfig = computed(() => {
-    return _.assign(
+    return _assign(
       {
         className: "cover-parent",
         keepColumns: getKeepName(props, "Table-Columns"),
@@ -149,7 +155,7 @@ export function useRdsBrowser(
   // 控件: 详情表单
   //--------------------------------------------------
   const DataFormConfig = computed(() => {
-    return _.assign(
+    return _assign(
       {
         maxFieldNameWidth: 100,
         layoutHint: [[6, 1500], [5, 1250], [4, 1000], [3, 750], [2, 500], 1],
@@ -165,9 +171,9 @@ export function useRdsBrowser(
 
   //--------------------------------------------------
   let getId: (it: Vars) => string | undefined;
-  if (_.isFunction(props.getItemId)) {
+  if (_isFunction(props.getItemId)) {
     getId = props.getItemId;
-  } else if (_.isString(props.getItemId)) {
+  } else if (_isString(props.getItemId)) {
     let key = props.getItemId;
     getId = (it: Vars) => it[key];
   } else {
@@ -279,18 +285,18 @@ export function useRdsBrowser(
         }
 
         // 事件
-        if (_.isString(props.createNewItem)) {
+        if (_isString(props.createNewItem)) {
           emit("create:item", ctx);
           return;
         }
 
         let it: Vars | undefined = undefined;
         // 普通对象，就是对象模板
-        if (_.isPlainObject(props.createNewItem)) {
+        if (_isPlainObject(props.createNewItem)) {
           it = Util.explainObj(ctx, props.createNewItem) as Vars;
         }
         // 函数调用
-        else if (_.isFunction(props.createNewItem)) {
+        else if (_isFunction(props.createNewItem)) {
           // 异步调用
           if (Util.isAsyncFunc(props.createNewItem)) {
             it = await props.createNewItem(ctx);
@@ -305,7 +311,7 @@ export function useRdsBrowser(
         if (it) {
           let id = getId(it);
           _rds.addLocalItem(it);
-          if (!_.isNil(id)) {
+          if (!_isNil(id)) {
             _rds.updateSelection(id);
           }
         }

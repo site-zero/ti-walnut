@@ -3,7 +3,8 @@ import JSON5 from 'json5';
 import { computed, Ref } from 'vue';
 import { Walnut } from '../../../../core';
 import { WnCmdRunnerEmitter, WnCmdRunnerProps } from './wn-cmd-runner-types';
-import _ from 'lodash';
+import _concat from "lodash/concat";
+import _trim from "lodash/trim";
 //-----------------------------------------------------
 export type WnCmdRunnerOptions = {
   emit: WnCmdRunnerEmitter;
@@ -33,7 +34,7 @@ export function useCmdRunner(
     if (!info) {
       return;
     }
-    let list = _.concat(info);
+    let list = _concat(info);
     for (let li of list) {
       _lines.value.push(li);
     }
@@ -48,7 +49,7 @@ export function useCmdRunner(
       _processing.value = true;
       let re = await Walnut.exec(cmdText, { input: props.input });
       _processing.value = false;
-      let lines = _.trim(re).split(/\r?\n/g);
+      let lines = _trim(re).split(/\r?\n/g);
       du = Date.now() - beginInMs;
       let duText = DateTime.parseTime(du).toString();
       appendInfo(lines);

@@ -1,6 +1,6 @@
 import { Alg, Be, TipsApi, Vars } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _isNil from "lodash/isNil";
 import { computed, ref } from "vue";
 import { getWnObjIcon } from "../../../core";
 import { WnObjTitleEmitter, WnObjTitleProps } from "./wn-obj-title-types";
@@ -82,7 +82,7 @@ export function useWnObjTitleApi(
     let new_title = await Be.EditIt($el);
     console.log("new_title", new_title);
     _editing.value = false;
-    if (!_.isNil(new_title)) {
+    if (!_isNil(new_title)) {
       emit("change", new_title || null);
     }
   }

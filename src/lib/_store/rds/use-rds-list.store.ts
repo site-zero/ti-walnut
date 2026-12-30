@@ -39,7 +39,20 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _concat from "lodash/concat";
+import _defaults from "lodash/defaults";
+import _find from "lodash/find";
+import _get from "lodash/get";
+import _isArray from "lodash/isArray";
+import _isEmpty from "lodash/isEmpty";
+import _isFunction from "lodash/isFunction";
+import _isNil from "lodash/isNil";
+import _isUndefined from "lodash/isUndefined";
+import _map from "lodash/map";
+import _mapKeys from "lodash/mapKeys";
+import _merge from "lodash/merge";
+import _trim from "lodash/trim";
 import { computed, ref } from "vue";
 import {
   alertErrorSafe,
@@ -169,11 +182,11 @@ function defineRdsListStore(options: RdsListStoreOptions) {
 
   const changed = computed(() => _local.isChanged());
 
-  const isEmpty = computed(() => _.isEmpty(listData.value));
+  const isEmpty = computed(() => _isEmpty(listData.value));
 
-  const isRemoteEmpty = computed(() => _.isEmpty(_remote.value));
+  const isRemoteEmpty = computed(() => _isEmpty(_remote.value));
 
-  const isLocalEmpty = computed(() => _.isEmpty(_local?.localList?.value));
+  const isLocalEmpty = computed(() => _isEmpty(_local?.localList?.value));
 
   const ActionStatus = computed(() => _action_status.value);
 
@@ -191,7 +204,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   });
 
   const LoadStatus = computed((): DataStoreLoadStatus => {
-    if (_.isUndefined(_remote.value)) {
+    if (_isUndefined(_remote.value)) {
       return "unloaded";
     }
     if (_remote.value.length == _query.value.pager?.totalCount) {
@@ -210,7 +223,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
     return _local.localList.value || _remote.value || [];
   });
 
-  const hasCurrent = computed(() => !_.isNil(_current_id.value));
+  const hasCurrent = computed(() => !_isNil(_current_id.value));
 
   const hasChecked = computed(
     () => _checked_ids.value && _checked_ids.value.length > 0
@@ -229,7 +242,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
    * 获取远程数据
    */
   function getRemoteItemById(id?: string): SqlResult | undefined {
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       return undefined;
     }
     for (let it of _remote.value ?? []) {
@@ -256,7 +269,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   }
 
   function getItemById(id?: string) {
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       return;
     }
     let index = _local.getRowIndex(id);
@@ -266,7 +279,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   }
 
   function getItemIndex(id: TableRowID | null | undefined) {
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       return -1;
     }
     return _local.getRowIndex(id);
@@ -289,7 +302,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   }
 
   function getItemBy(predicate: (it: SqlResult, index: number) => boolean) {
-    return _.find(listData.value, predicate);
+    return _find(listData.value, predicate);
   }
 
   function getCurrentItem(): SqlResult | undefined {
@@ -400,7 +413,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   }
 
   async function selectItem(id?: string | null) {
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       cancelSelection();
     } else {
       let currentId = id;
@@ -414,7 +427,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
     currentId?: string | null,
     checkedIds?: string[]
   ) {
-    if (_.isEmpty(checkedIds) && !_.isNil(currentId)) {
+    if (_isEmpty(checkedIds) && !_isNil(currentId)) {
       checkedIds = [currentId];
     }
     _current_id.value = currentId ?? undefined;
@@ -513,7 +526,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
    */
   function makeCurrentDifferent(): Vars | undefined {
     let currentId = _current_id.value;
-    if (_.isNil(currentId)) {
+    if (_isNil(currentId)) {
       return undefined;
     }
     // 获取本地和远程两个版本
@@ -578,7 +591,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
    */
   function applyConflicts(cf: ListStoreConflicts) {
     // 用来保持原来的数据顺序
-    let id_list = _.map(listData.value, (it) => getItemId(it) as TableRowID);
+    let id_list = _map(listData.value, (it) => getItemId(it) as TableRowID);
 
     // 处理数据冲突
     let { server, localDiff } = cf;
@@ -627,15 +640,15 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   //-----------------------------------------------------
   //              检查查询条件是否就绪
   function _is_filter_ready(q: SqlQuery): boolean {
-    if (!q || _.isEmpty(q)) return false;
-    if (_.isNil(options.filterReady)) return true;
+    if (!q || _isEmpty(q)) return false;
+    if (_isNil(options.filterReady)) return true;
     const am = Match.parse(options.filterReady);
     return am.test(q);
   }
 
   //              固定查询条件
   function __create_fixed_match(): QueryFilter | QueryFilter[] {
-    if (_.isFunction(options.fixedMatch)) {
+    if (_isFunction(options.fixedMatch)) {
       return options.fixedMatch();
     }
     if (options.fixedMatch) {
@@ -645,7 +658,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   }
 
   function __create_default_filter(): QueryFilter {
-    if (_.isFunction(options.defaultFilter)) {
+    if (_isFunction(options.defaultFilter)) {
       return options.defaultFilter();
     }
     if (options.defaultFilter) {
@@ -661,22 +674,22 @@ function defineRdsListStore(options: RdsListStoreOptions) {
       sorter: {},
       pager: { pageNumber: 1, pageSize: 50 },
     };
-    if (_.isFunction(options.query)) {
+    if (_isFunction(options.query)) {
       let q = options.query();
-      _.assign(re, q);
+      _assign(re, q);
     } else {
-      _.assign(re, options.query);
+      _assign(re, options.query);
     }
     // 最后处理一下本地数据
     let local = _keep_query.value.loadObj();
     if (local?.filter) {
       re.filter = local?.filter;
     }
-    if (!_.isEmpty(local?.sorter)) {
+    if (!_isEmpty(local?.sorter)) {
       re.sorter = local?.sorter;
     }
     if (local?.pager) {
-      _.merge(re.pager, local.pager);
+      _merge(re.pager, local.pager);
     }
 
     // 搞定
@@ -692,7 +705,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
       return (key) => key;
     }
     // 完全自定义
-    if (_.isFunction(prefix)) {
+    if (_isFunction(prefix)) {
       return prefix;
     }
     // 采用定制规则
@@ -729,30 +742,30 @@ function defineRdsListStore(options: RdsListStoreOptions) {
     };
     if (query.filter) {
       // 数组的话，逐个处理
-      if (_.isArray(query.filter)) {
+      if (_isArray(query.filter)) {
         let new_flt = [];
         for (let flt of query.filter) {
-          let flt2 = _.mapKeys(flt, use_appender);
+          let flt2 = _mapKeys(flt, use_appender);
           new_flt.push(flt2);
         }
         query.filter = new_flt;
       }
       // 直接处理
       else {
-        query.filter = _.mapKeys(query.filter, use_appender);
+        query.filter = _mapKeys(query.filter, use_appender);
       }
     }
     if (query.sorter) {
-      query.sorter = _.mapKeys(query.sorter, use_appender);
+      query.sorter = _mapKeys(query.sorter, use_appender);
     }
   }
 
   function getFilterField(key: string, dft?: any) {
-    return _.get(_query.value.filter, key) ?? dft;
+    return _get(_query.value.filter, key) ?? dft;
   }
 
   function setQuery(q: ComboFilterValue) {
-    _.assign(_query.value, q);
+    _assign(_query.value, q);
     __save_local_query();
   }
 
@@ -802,34 +815,34 @@ function defineRdsListStore(options: RdsListStoreOptions) {
 
     // 融合两个条件
     let fixed = __create_fixed_match();
-    let filter_is_array = _.isArray(q.filter);
-    let fixed_is_array = _.isArray(fixed);
+    let filter_is_array = _isArray(q.filter);
+    let fixed_is_array = _isArray(fixed);
 
     // 都是数组，那么就联合 OR
     if (filter_is_array && fixed_is_array) {
-      q.filter = _.concat(q.filter, fixed);
+      q.filter = _concat(q.filter, fixed);
     }
     // 只有 q.filter 是数组，那么就逐个加入 fixed
     else if (filter_is_array) {
       for (let flt of q.filter as Vars[]) {
-        _.assign(flt, fixed as Vars);
+        _assign(flt, fixed as Vars);
       }
     }
     // 只有 fixed 是数组，那么就逐个加入 q.filter 为默认值
     else if (fixed_is_array) {
       let filter = [];
       for (let fx of fixed as Vars[]) {
-        filter.push(_.defaults(fx, q.filter as Vars));
+        filter.push(_defaults(fx, q.filter as Vars));
       }
       q.filter = filter;
     }
     // 否则直接合并
     else {
-      _.assign(q.filter, fixed as Vars);
+      _assign(q.filter, fixed as Vars);
     }
 
     //
-    if (_.isEmpty(q.filter)) {
+    if (_isEmpty(q.filter)) {
       q.filter = __create_default_filter();
     }
     if (options.patchQuery) {
@@ -1042,11 +1055,11 @@ function defineRdsListStore(options: RdsListStoreOptions) {
    * @returns 返回成功更新的项目数组，如果输入为空则返回空数组
    */
   function updateItem(meta: SqlResult) {
-    if (_.isEmpty(meta)) {
+    if (_isEmpty(meta)) {
       return undefined;
     }
     let id = getItemId(meta);
-    if (_.isNil(id)) {
+    if (_isNil(id)) {
       return undefined;
     }
     return _local.updateItem(meta, { id });
@@ -1061,7 +1074,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
    * @returns 返回成功更新的项目数组，如果输入为空则返回空数组
    */
   function updateItems(meta: SqlResult[]) {
-    if (_.isEmpty(meta)) {
+    if (_isEmpty(meta)) {
       return [];
     }
     let re: SqlResult[] = [];
@@ -1113,8 +1126,8 @@ function defineRdsListStore(options: RdsListStoreOptions) {
   }
 
   function removeItems(forIds?: string | string[]): SqlResult[] {
-    if (!_.isNil(forIds)) {
-      let ids = _.concat([], forIds);
+    if (!_isNil(forIds)) {
+      let ids = _concat([], forIds);
       return _local.removeLocalItems(ids);
     }
 
@@ -1154,7 +1167,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
     let ctx = {} as Vars;
     if (options.newItemVars) {
       for (let [key, cmd] of Object.entries(options.newItemVars)) {
-        ctx[key] = _.trim(await Walnut.exec(cmd));
+        ctx[key] = _trim(await Walnut.exec(cmd));
       }
     }
 
@@ -1191,7 +1204,7 @@ function defineRdsListStore(options: RdsListStoreOptions) {
     // 有错误的话，不要执行：内部 quiet 合并，由本层安全弹一次窗并按 strict/legacy 决定 Promise
     let changes: SqlExecAction[] = [];
     if (JoinChange.WithError == joinSqlChanges(changes, mcre, { quiet: true })) {
-      const errMsgs = _.map(mcre.errors ?? [], (err: any) => err.errMsg);
+      const errMsgs = _map(mcre.errors ?? [], (err: any) => err.errMsg);
       await alertErrorSafe("Fail to joinChanges", null, errMsgs);
       if (strict) {
         const reason = new Error("Save failed: change validation failed") as any;

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
   import { TiWall, WallProps } from "@site0/tijs";
-  import _ from "lodash";
+  import _assign from "lodash/assign";
+  import _omit from "lodash/omit";
   import { computed } from "vue";
   import { useObjWallApi } from "./use-obj-wall-api";
   import { WnObjWallEmitter, WnObjWallProps } from "./wn-obj-wall-types";
@@ -17,7 +18,7 @@
   const api = useObjWallApi(props, emit);
   //-----------------------------------------------------
   const WallConfig = computed((): Partial<WallProps> => {
-    return _.assign({}, _.omit(props, "data"), {
+    return _assign({}, _omit(props, "data"), {
       wallItem: api.getWallItem,
     });
   });

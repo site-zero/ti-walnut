@@ -5,7 +5,7 @@ import {
   RoadblockProps,
   Util,
 } from "@site0/tijs";
-import _ from "lodash";
+import _keys from "lodash/keys";
 import { WnObjMetaProps, WnObjPreviewProps } from "../../..";
 import { getWnObjIcon } from "../../../../core";
 import { WnObjViewerApi } from "./use-wn-obj-viewer";
@@ -94,7 +94,7 @@ export function useObjViewerSchema(
   // 加入自定义的布局块
   //----------------------------------------------------
   if (props.blocks) {
-    for (let key of _.keys(props.blocks)) {
+    for (let key of _keys(props.blocks)) {
       let { comType, comConf, events } = props.blocks[key];
       _blocks[key] = { comType, comConf, events };
     }

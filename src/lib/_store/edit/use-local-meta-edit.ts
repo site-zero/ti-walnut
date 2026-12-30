@@ -11,7 +11,12 @@ import {
   useMakeMetaChange,
 } from "@site0/ti-walnut";
 import { MakeDiffOptions, TableRowID, Util, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _get from "lodash/get";
+import _isEmpty from "lodash/isEmpty";
+import _isEqual from "lodash/isEqual";
+import _isNil from "lodash/isNil";
+import _isString from "lodash/isString";
 import { Ref, ref } from "vue";
 import { join_exec_set_vars, SqlInsertSet } from "./join-exec-set-vars";
 
@@ -79,7 +84,7 @@ export function useLocalMetaEdit(
   //---------------------------------------------
   let {
     getId = "id",
-    isNew = (meta: SqlResult) => "new" == meta.id || _.isNil(meta.id),
+    isNew = (meta: SqlResult) => "new" == meta.id || _isNil(meta.id),
   } = setup;
   //---------------------------------------------
   const patchMetaWhenUpdate = function (
@@ -111,10 +116,10 @@ export function useLocalMetaEdit(
   //---------------------------------------------
   function isChanged() {
     if (isNewMeta()) {
-      return !_.isEmpty(_local_meta.value);
+      return !_isEmpty(_local_meta.value);
     }
     if (_local_meta.value) {
-      return !_.isEqual(remoteMeta.value, _local_meta.value);
+      return !_isEqual(remoteMeta.value, _local_meta.value);
     }
     return false;
   }
@@ -123,8 +128,8 @@ export function useLocalMetaEdit(
    * 获取数据的 ID
    */
   function getMetaId(it: SqlResult): TableRowID {
-    if (_.isString(getId)) {
-      return _.get(it, getId) ?? "--no-id--";
+    if (_isString(getId)) {
+      return _get(it, getId) ?? "--no-id--";
     }
     return getId(it) ?? "--no-id--";
   }
@@ -147,7 +152,7 @@ export function useLocalMetaEdit(
     }
 
     // 更新一下
-    _.assign(_local_meta.value, change);
+    _assign(_local_meta.value, change);
   }
 
   function setMeta(meta: SqlResult) {
@@ -173,7 +178,7 @@ export function useLocalMetaEdit(
     options: LocalMetaMakeChangeOptions
   ): SqlMakeChangeResult {
     // 防一下空
-    if (!_local_meta.value || _.isEmpty(_local_meta.value)) {
+    if (!_local_meta.value || _isEmpty(_local_meta.value)) {
       return { changes: [] };
     }
 

@@ -1,7 +1,8 @@
 <script lang="ts" setup>
   import { WnObj } from "@site0/ti-walnut";
   import { Alert, ImageProps, TiUploadBar, UploadBarProps } from "@site0/tijs";
-  import _ from "lodash";
+  import _assign from "lodash/assign";
+  import _omit from "lodash/omit";
   import { computed, ref, watch } from "vue";
   import { useWnObjUploader, WnObjUploaderEmitter } from "../../_features";
   import { WnObjUploadBarProps } from "./wn-obj-upload-bar-types";
@@ -22,7 +23,7 @@
   //-----------------------------------------------------
   const BarConfig = computed(() => {
     let re: UploadBarProps = {
-      ..._.omit(props, ["value", "valueType", "onChooseFile"]),
+      ..._omit(props, ["value", "valueType", "onChooseFile"]),
     };
     // 如果出错，显示一个错误类型
     if (Uploader.value.isInvalid.value) {
@@ -30,7 +31,7 @@
       re.tip = Uploader.value.FailMessage.value;
     }
     // 这里拼装上对象显示
-    re.preview = _.assign(
+    re.preview = _assign(
       {
         objectFit: "cover",
       } as ImageProps,
@@ -54,7 +55,7 @@
 
     // 再拼装上上传进度
     if (Uploader.value.isUploading.value && Uploader.value.Progress.value > 0) {
-      re.progress = _.assign({}, props.progress);
+      re.progress = _assign({}, props.progress);
       re.progress.value = Uploader.value.Progress.value;
     }
     return re;

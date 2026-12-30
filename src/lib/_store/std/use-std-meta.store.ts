@@ -19,7 +19,10 @@ import {
   Util,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _isEmpty from "lodash/isEmpty";
+import _isString from "lodash/isString";
+import _isUndefined from "lodash/isUndefined";
 import { computed, ref } from "vue";
 import { getObjContentFinger } from "../../../core";
 import { useObjContentStore } from "../use-obj-content.store";
@@ -96,7 +99,7 @@ function defineStdMetaStore(options?: StdMetaStoreOptions) {
   });
   //---------------------------------------------
   const LoadStatus = computed((): DataStoreLoadStatus => {
-    if (_.isUndefined(_remote.value)) {
+    if (_isUndefined(_remote.value)) {
       return "unloaded";
     }
     return "full";
@@ -110,7 +113,7 @@ function defineStdMetaStore(options?: StdMetaStoreOptions) {
       await Alert("StdMeta without init data.id", { type: "danger" });
     }
     let diff = _local.getDiffMeta();
-    if (_.isEmpty(diff)) {
+    if (_isEmpty(diff)) {
       return;
     }
     diff.id = MetaId.value;
@@ -280,7 +283,7 @@ function defineStdMetaStore(options?: StdMetaStoreOptions) {
   }
 
   function assignOptions(opt: Partial<StdMetaStoreOptions>) {
-    _.assign(_options, opt);
+    _assign(_options, opt);
   }
 
   async function __try_auto_load_content() {
@@ -346,7 +349,7 @@ function defineStdMetaStore(options?: StdMetaStoreOptions) {
       }
     }
     // 一定重新加载
-    else if (_.isString(_options.objPath)) {
+    else if (_isString(_options.objPath)) {
       serverMeta = await _obj.fetch(_options.objPath);
     }
 
@@ -364,7 +367,7 @@ function defineStdMetaStore(options?: StdMetaStoreOptions) {
    */
   async function refresh(options: RefreshOptions = {}) {
     // 传入就是一个对象
-    if (options.reset || _.isString(_options.objPath)) {
+    if (options.reset || _isString(_options.objPath)) {
       _remote.value = await loadRemoteMeta();
     }
     // 直接赋值

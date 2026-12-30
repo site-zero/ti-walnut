@@ -9,7 +9,8 @@ import {
   WnObj,
   WnObjWallSelectEmitInfo,
 } from "@site0/ti-walnut";
-import _ from "lodash";
+import _isEmpty from "lodash/isEmpty";
+import _isNil from "lodash/isNil";
 import { computed, ref } from "vue";
 import {
   WnObjMultiUploadTilesEmitter,
@@ -44,7 +45,7 @@ export function useWnObjMultiUploadTilesApi(
   //-----------------------------------------------------
   // 计算属性
   //-----------------------------------------------------
-  const isEmpty = computed(() => _.isEmpty(_obj_list.value));
+  const isEmpty = computed(() => _isEmpty(_obj_list.value));
   const isBusy = computed(() => (props.status ? true : false));
   const isIdle = computed(() => (props.status ? false : true));
   //-----------------------------------------------------
@@ -60,7 +61,7 @@ export function useWnObjMultiUploadTilesApi(
     }
   });
   //-----------------------------------------------------
-  const hasCurrent = computed(() => !_.isNil(_current_id.value));
+  const hasCurrent = computed(() => !_isNil(_current_id.value));
   const hasChecked = computed(
     () => _checked_ids.value && _checked_ids.value.length > 0
   );
@@ -196,7 +197,7 @@ export function useWnObjMultiUploadTilesApi(
     let objs = getCheckedItems();
 
     // 防空
-    if (_.isEmpty(objs)) {
+    if (_isEmpty(objs)) {
       Alert("Please Select files to delete", { type: "warn" });
       return;
     }

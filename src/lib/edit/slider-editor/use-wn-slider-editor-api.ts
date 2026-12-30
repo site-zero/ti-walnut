@@ -10,7 +10,13 @@ import {
   Vars,
 } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _find from "lodash/find";
+import _isEmpty from "lodash/isEmpty";
+import _isEqual from "lodash/isEqual";
+import _isString from "lodash/isString";
+import _map from "lodash/map";
+import _omit from "lodash/omit";
 import { computed, reactive } from "vue";
 import { WnObj } from "../../../_types";
 import { Walnut } from "../../../core";
@@ -82,7 +88,7 @@ export function useWnSliderEditorApi(
   }
   //----------------------------------------------------
   function setKeepSelection(info: Vars) {
-    if (_.isEmpty(info)) {
+    if (_isEmpty(info)) {
       selection.currentId = undefined;
       selection.checkedIds.clear();
     } else {
@@ -102,27 +108,27 @@ export function useWnSliderEditorApi(
   // 计算数据模型
   //----------------------------------------------------
   const SliderData = computed(() => {
-    if (_.isEmpty(props.value)) {
+    if (_isEmpty(props.value)) {
       return {} as WnSlider;
     }
-    if (_.isString(props.value)) {
+    if (_isString(props.value)) {
       return JSON5.parse(props.value ?? "{}") as WnSlider;
     }
     return props.value as WnSlider;
   });
   //----------------------------------------------------
   const MediaListData = computed(() => {
-    return _.map(SliderData.value?.medias ?? [], (it, index) => {
+    return _map(SliderData.value?.medias ?? [], (it, index) => {
       return { ...it, index };
     });
   });
   //----------------------------------------------------
   const SliderFormData = computed(() => {
-    return _.omit(SliderData.value, "medias");
+    return _omit(SliderData.value, "medias");
   });
   //----------------------------------------------------
   const CurrentMedia = computed(() => {
-    return _.find(
+    return _find(
       MediaListData.value,
       (item) => item.id == selection.currentId
     );
@@ -139,7 +145,7 @@ export function useWnSliderEditorApi(
   // 更新数据
   //----------------------------------------------------
   function notifyChange(data: WnSlider) {
-    if (!_.isEqual(data, SliderData.value)) {
+    if (!_isEqual(data, SliderData.value)) {
       let val: string | WnSlider = data;
       // 转换为 JSON
       if ("json" == props.valueType) {
@@ -182,7 +188,7 @@ export function useWnSliderEditorApi(
         data.medias = [];
       }
       // 更新当前媒体
-      _.assign(data.medias[index], delta);
+      _assign(data.medias[index], delta);
 
       // 通知改动
       notifyChange(data);
@@ -191,7 +197,7 @@ export function useWnSliderEditorApi(
   //----------------------------------------------------
   function updateSliderData(delta: Vars) {
     let data = Util.jsonClone(SliderData.value);
-    _.assign(data, delta);
+    _assign(data, delta);
     notifyChange(data);
   }
   //----------------------------------------------------
@@ -199,7 +205,7 @@ export function useWnSliderEditorApi(
   //----------------------------------------------------
   function appendMedia(objs: WnObj[] = []) {
     // 防空
-    if (_.isEmpty(objs)) {
+    if (_isEmpty(objs)) {
       return;
     }
 
@@ -237,7 +243,7 @@ export function useWnSliderEditorApi(
   //----------------------------------------------------
   function moveCheckedTo(dir: MoveDirection) {
     let data = Util.jsonClone(SliderData.value);
-    if (!_.isEmpty(data.medias)) {
+    if (!_isEmpty(data.medias)) {
       data.medias = Util.moveChecked(
         data.medias ?? [],
         (it) => {

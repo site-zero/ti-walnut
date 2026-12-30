@@ -17,7 +17,7 @@ import {
   WallItem,
   WallSelectEmitInfo,
 } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
 import {
   WnObjWallEmitter,
   WnObjWallProps,
@@ -30,7 +30,7 @@ export function useObjWallApi(props: WnObjWallProps, emit: WnObjWallEmitter) {
   function getWallItem(itemContext: Vars): Required<ComRef> {
     let item = itemContext.item;
     //console.log(item);
-    let preview: ImageProps = _.assign(
+    let preview: ImageProps = _assign(
       { height: "120px", style: {} },
       props.preview
     );
@@ -47,10 +47,10 @@ export function useObjWallApi(props: WnObjWallProps, emit: WnObjWallEmitter) {
           props.previewImageWrapperPadding ?? "m"
         );
       }
-      _.assign(preview.style, props.previewImageWrapperStyle);
+      _assign(preview.style, props.previewImageWrapperStyle);
       // .............. | preview:imgStyle | .............
       if (!preview.imgStyle) {
-        preview.imgStyle = _.assign(
+        preview.imgStyle = _assign(
           {
             borderRadius: toAspectRadius(props.previewImageRadius ?? "m"),
             objectFit: props.previewImageObjFit ?? "cover",
@@ -64,8 +64,8 @@ export function useObjWallApi(props: WnObjWallProps, emit: WnObjWallEmitter) {
       let iconInput = getWnObjIcon(item);
       let iconObj = Icons.toIconObj(iconInput);
       // .............. | preview:src | .............
-      preview.src = _.assign(iconObj, {
-        style: _.assign(
+      preview.src = _assign(iconObj, {
+        style: _assign(
           { fontSize: toAspectIconSize(props.previewFontSize ?? "m") },
           props.previewFontStyle
         ),
@@ -74,7 +74,7 @@ export function useObjWallApi(props: WnObjWallProps, emit: WnObjWallEmitter) {
 
     return {
       comType: "TiThumb",
-      comConf: _.assign({}, props.thumbAspect, {
+      comConf: _assign({}, props.thumbAspect, {
         preview,
         text: item.title || item.nm,
       } as ThumbProps),

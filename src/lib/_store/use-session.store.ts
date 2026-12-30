@@ -7,7 +7,7 @@ import {
   WnUserRace,
 } from "@site0/ti-walnut";
 import { Alert, Gender, toGender, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _get from "lodash/get";
 import { computed, reactive, ref } from "vue";
 import { Walnut } from "../../core";
 import { normalizeFullPath as _normalize_full_path } from "../../core/wn-util";
@@ -141,7 +141,7 @@ function _translate_session_result(data: any) {
   SE.homePath = env["HOME"];
   SE.theme = env["THEME"];
   SE.lang = env["LANG"];
-  SE.timezone = env["TIMEZONE"] || _.get(me.meta, "TIMEZONE");
+  SE.timezone = env["TIMEZONE"] || _get(me.meta, "TIMEZONE");
 }
 
 export type SessionStore = ReturnType<typeof useSessionStore>;

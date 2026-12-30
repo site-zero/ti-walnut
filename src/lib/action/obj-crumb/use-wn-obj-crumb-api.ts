@@ -1,5 +1,5 @@
 import { TableRowID } from "@site0/tijs";
-import _ from "lodash";
+import _find from "lodash/find";
 import { computed } from "vue";
 import { getWnObjIcon } from "../../../core";
 import { WnObj } from "../../../_types";
@@ -42,7 +42,7 @@ export function useWnObjCrumbApi(
   // 事件响应
   //-----------------------------------------------------
   function onCrumbChange(id: TableRowID) {
-    let obj = _.find(props.data || [], (it) => it.id == id);
+    let obj = _find(props.data || [], (it) => it.id == id);
     if (obj) {
       emit("change", obj);
     }

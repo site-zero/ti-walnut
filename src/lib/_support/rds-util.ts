@@ -1,21 +1,21 @@
-import _ from "lodash";
+import _isNumber from "lodash/isNumber";
 import { SqlLimit, SqlPager, SqlQuery } from "@site0/ti-walnut";
 
 export function updatePager(pager: SqlPager, update: Partial<SqlPager>) {
   let { pageNumber, pageSize, totalCount } = update;
-  if (_.isNumber(pageNumber)) {
+  if (_isNumber(pageNumber)) {
     pager.pageNumber = pageNumber;
   }
-  if (_.isNumber(pageSize)) {
+  if (_isNumber(pageSize)) {
     pager.pageSize = pageSize;
   }
-  if (_.isNumber(totalCount)) {
+  if (_isNumber(totalCount)) {
     updatePagerTotal(pager, totalCount);
   }
 }
 
 export function getQueryLimit(query: SqlQuery): SqlLimit {
-  if (_.isNumber(query.limit) && query.limit > 0) {
+  if (_isNumber(query.limit) && query.limit > 0) {
     return {
       limit: query.limit,
       skip: query.skip ?? 0,

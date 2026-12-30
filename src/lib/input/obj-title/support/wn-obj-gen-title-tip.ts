@@ -1,10 +1,12 @@
 import { Alg, Util, Vars } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _get from "lodash/get";
+import _isNil from "lodash/isNil";
+import _isString from "lodash/isString";
 
 export function gen_wn_obj_title_tip_html(obj: Vars): string {
   let meta = Util.jsonClone(obj);
-  if (_.isString(meta.local)) {
+  if (_isString(meta.local)) {
     meta.local = JSON5.parse(meta.local);
   }
   // 准备一个随机数用作 scope
@@ -34,8 +36,8 @@ export function gen_wn_obj_title_tip_html(obj: Vars): string {
     </style>`);
   // 添加字段函数
   const _add_field = (name: string, text: string) => {
-    let val = _.get(meta, name);
-    if (_.isNil(val)) return;
+    let val = _get(meta, name);
+    if (_isNil(val)) return;
     html.push(`<tr>
         <th>${text}:</th>
         <!--td><code>${name}</code></td-->

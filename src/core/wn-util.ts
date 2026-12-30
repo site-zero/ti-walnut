@@ -1,6 +1,9 @@
 import { WnObj, WnObjContentFinger } from "@site0/ti-walnut";
 import { appendPath, Iconable, IconInput, Icons, Tmpl, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _forEach from "lodash/forEach";
+import _isArray from "lodash/isArray";
+import _isNil from "lodash/isNil";
+import _isPlainObject from "lodash/isPlainObject";
 
 /**
  * 对命令行参数进行安全处理，移除所有单引号、双引号和分号，防止命令注入。
@@ -15,7 +18,7 @@ export function safeCmdArg(arg: string) {
 export function safeObjForCmdArg(input: any) {
   if (!input) return input;
   // 数组
-  if (_.isArray(input)) {
+  if (_isArray(input)) {
     let re = [] as any[];
     for (let li of input) {
       re.push(safeObjForCmdArg(li));
@@ -23,9 +26,9 @@ export function safeObjForCmdArg(input: any) {
     return re;
   }
   // 对象
-  if (_.isPlainObject(input)) {
+  if (_isPlainObject(input)) {
     let re = {} as Vars;
-    _.forEach(input, (v, k) => {
+    _forEach(input, (v, k) => {
       re[k] = safeObjForCmdArg(v);
     });
     return re;
@@ -109,7 +112,7 @@ export function normalizeFullPath(
     ph = joinPath(pwd, ph);
   }
   if (ph.startsWith("~/") || ph === "~") {
-    const home = _.isNil(vars.HOME) ? undefined : String(vars.HOME);
+    const home = _isNil(vars.HOME) ? undefined : String(vars.HOME);
     ph = joinPath(home, ph.substring(1));
   } else if (ph.startsWith("./")) {
     ph = joinPath(pwd, ph.substring(1));

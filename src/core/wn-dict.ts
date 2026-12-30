@@ -14,7 +14,11 @@ import {
   ValGetter,
   Vars,
 } from '@site0/tijs';
-import _ from 'lodash';
+import _isArray from "lodash/isArray";
+import _isNil from "lodash/isNil";
+import _isObject from "lodash/isObject";
+import _isString from "lodash/isString";
+import _keys from "lodash/keys";
 import { WnDictSetup } from "@site0/ti-walnut";
 import { Walnut } from './wn-server';
 
@@ -26,7 +30,7 @@ function makeWalnutDictGetData(
 ): LoadData<any> {
   if (data) {
     // 命令或者加载静态资源
-    if (_.isString(data)) {
+    if (_isString(data)) {
       // 加载静态资源
       if (data.startsWith('load://')) {
         return (signal?: AbortSignal): Promise<any[]> => {
@@ -40,7 +44,7 @@ function makeWalnutDictGetData(
       };
     }
     // 静态数组
-    if (_.isArray(data)) {
+    if (_isArray(data)) {
       return (_signal?: AbortSignal): Promise<any[]> =>
         new Promise<any[]>((resolve) => {
           resolve(data as any[]);
@@ -70,7 +74,7 @@ function makeWalnutDictQueryItems(
     signal?: AbortSignal
   ): Promise<any[]> => {
     let vars: Vars;
-    if (_.isObject(input)) {
+    if (_isObject(input)) {
       vars = input as Vars;
     } else {
       vars = { val: input };
@@ -96,7 +100,7 @@ function makeWalnutDictGetItem(
     signal?: AbortSignal
   ): Promise<any> => {
     let vars: Vars;
-    if (_.isObject(input)) {
+    if (_isObject(input)) {
       vars = input as Vars;
     } else {
       vars = { val: input };
@@ -111,11 +115,11 @@ function makeWalnutDictOptions(setup: WnDictSetup, input?: string): DictSetup {
   let get_icon: string | ValGetter<any, IconInput | undefined> | undefined =
     undefined;
   // 直接指定字典项图标键
-  if (_.isString(setup.icon)) {
+  if (_isString(setup.icon)) {
     get_icon = setup.icon;
   }
   // 根据配置的 Select Arms 来动态获取图标
-  else if (_.isArray(setup.icon)) {
+  else if (_isArray(setup.icon)) {
     get_icon = Util.buildSelectArms(setup.icon);
   }
   return {
@@ -152,10 +156,10 @@ function __prepare_dyn_dict_input(
     let re = exp.explain(_vars, {
       evalFunc: true,
     });
-    if (_.isNil(re)) {
+    if (_isNil(re)) {
       return;
     }
-    if (!_.isString(re)) {
+    if (!_isString(re)) {
       return JSON.stringify(re);
     }
     return re;
@@ -203,7 +207,7 @@ export function installWalnutDicts(dicts?: Record<string, WnDictSetup>) {
     return;
   }
   if (debug) console.log('installWalnutDicts', dicts);
-  for (let dictName of _.keys(dicts)) {
+  for (let dictName of _keys(dicts)) {
     let _setup = dicts[dictName];
     // 动态字典
     if (_setup.dynamic) {

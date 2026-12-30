@@ -8,7 +8,8 @@
     Prompt,
     TiIcon,
   } from "@site0/tijs";
-  import _ from "lodash";
+  import _delay from "lodash/delay";
+  import _trim from "lodash/trim";
   import { computed } from "vue";
   import { Walnut } from "../../../../..";
   import { UserInfo, useSessionStore } from "../../../../lib";
@@ -61,7 +62,7 @@
       let _name = await Prompt("Input the User you want to Login", {
         type: "primary",
       });
-      let newName = _.trim(_name).replaceAll(/['"]/g, "");
+      let newName = _trim(_name).replaceAll(/['"]/g, "");
       // 用户取消
       if (!newName) {
         return;
@@ -81,7 +82,7 @@
 
       // 如果成功，不管怎么样，刷新一下页面
       if (re.ok) {
-        _.delay(() => {
+        _delay(() => {
           window.location.reload();
         }, 300);
       } else {

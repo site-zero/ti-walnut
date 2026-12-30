@@ -11,7 +11,16 @@ import {
   Walnut,
 } from "@site0/ti-walnut";
 import { AlertError, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _concat from "lodash/concat";
+import _defaults from "lodash/defaults";
+import _isArray from "lodash/isArray";
+import _isEmpty from "lodash/isEmpty";
+import _isFunction from "lodash/isFunction";
+import _isNil from "lodash/isNil";
+import _isPlainObject from "lodash/isPlainObject";
+import _map from "lodash/map";
+import _omit from "lodash/omit";
+import _values from "lodash/values";
 
 const debug = false;
 
@@ -66,7 +75,7 @@ export function defineSqlx(daoName?: string) {
     let list = await __query(sql, filter, options);
 
     // 处理结果
-    if (_.isArray(list)) {
+    if (_isArray(list)) {
       if (list.length == 1) {
         return list[0] as SqlResult;
       } else if (list.length > 1) {
@@ -110,7 +119,7 @@ export function defineSqlx(daoName?: string) {
       );
 
       // 错误
-      if (!_.isArray(list)) {
+      if (!_isArray(list)) {
         if (options?.strict) {
           const err = new Error("SQLX: expected array result in strict mode");
           (err as any).result = list;
@@ -148,10 +157,10 @@ export function defineSqlx(daoName?: string) {
     } as Vars;
     // 补充上下文变量
     if (query.vars) {
-      _.defaults(q, query.vars);
+      _defaults(q, query.vars);
     }
     if (query.columns) {
-      q.columns = _.concat(query.columns).join(",");
+      q.columns = _concat(query.columns).join(",");
     }
 
     return await __query(sql, q, options);
@@ -212,7 +221,7 @@ export function defineSqlx(daoName?: string) {
       );
 
       // 错误
-      if (!_.isArray(list)) {
+      if (!_isArray(list)) {
         if (options?.strict) {
           const err = new Error(
             "SQLX: expected array result in strict mode for count"
@@ -245,7 +254,7 @@ export function defineSqlx(daoName?: string) {
     options: SqlExecOptions = {}
   ): Promise<SqlExecResult | undefined> {
     let inputs = {} as Vars;
-    let opts = _.concat(infos);
+    let opts = _concat(infos);
     // 准备命令
     let cmds = [`sqlx`];
     if (daoName) {
@@ -278,7 +287,7 @@ export function defineSqlx(daoName?: string) {
     } = options;
     if (verCheckBy) {
       // 检查数据完整性
-      if (_.isEmpty(verVars) || !verKey || _.isNil(ver0) || _.isNil(ver0)) {
+      if (_isEmpty(verVars) || !verKey || _isNil(ver0) || _isNil(ver0)) {
         let err_msg = `use-sqlx: versionCheck lack params: ${JSON.stringify(
           { verVars, verCheckBy, verKey, ver0, ver1 },
           null,
@@ -300,13 +309,13 @@ export function defineSqlx(daoName?: string) {
 
       //............. @vars
       cmds.push(`@vars '=I${i}'`);
-      if (opt.reset || _.isNil(opt.reset)) {
+      if (opt.reset || _isNil(opt.reset)) {
         cmds.push("-reset");
       }
       if (false !== opt.explain) {
         cmds.push("-explain");
       }
-      if (_.isArray(opt.vars)) {
+      if (_isArray(opt.vars)) {
         cmds.push("-as list");
       } else {
         cmds.push("-as map");
@@ -324,7 +333,7 @@ export function defineSqlx(daoName?: string) {
       if (opt.sets) {
         for (let se of opt.sets) {
           cmds.push(`@set ${se.name} '${se.value}'`);
-          if (_.isArray(opt.vars)) {
+          if (_isArray(opt.vars)) {
             cmds.push("-to list");
           } else {
             cmds.push("-to map");
@@ -349,7 +358,7 @@ export function defineSqlx(daoName?: string) {
       else if (opt.fetchBack && opt.fetchBack.by) {
         let { by, vars, save } = opt.fetchBack;
         cmds.push(`-fetch_by ${by}`);
-        if (vars && !_.isEmpty(vars)) {
+        if (vars && !_isEmpty(vars)) {
           cmds.push(`-fetch_vars '${JSON.stringify(vars)}'`);
         }
         if (save) {
@@ -371,7 +380,7 @@ export function defineSqlx(daoName?: string) {
       );
 
       // 错误
-      if (!_.isPlainObject(result) && !_.isArray(result)) {
+      if (!_isPlainObject(result) && !_isArray(result)) {
         return;
       }
 
@@ -396,7 +405,7 @@ export function getSqlStr(
   sql: undefined | string | ((q: Vars) => string),
   q: Vars
 ) {
-  if (_.isFunction(sql)) {
+  if (_isFunction(sql)) {
     return sql(q);
   }
   return sql;
@@ -433,7 +442,7 @@ export function tryAlertJoinChangeError(
 ): boolean {
   if (errors && errors.length > 0) {
     console.warn("joinSqlChanges errors:", errors);
-    const errMsgs = _.map(errors, (err) => err.errMsg);
+    const errMsgs = _map(errors, (err) => err.errMsg);
     try {
       void Promise.resolve(
         AlertError("Fail to joinChanges", null, errMsgs)
@@ -474,14 +483,14 @@ export function compactSqlChanges(changes: SqlExecAction[]): SqlExecAction[] {
   const __gen_sea_key = (change: SqlExecAction) => {
     let sql = getSqlStr(change.sql, change.vars);
     if (!sql) return null;
-    return [sql, JSON.stringify(_.omit(change, "vars"))].join("::");
+    return [sql, JSON.stringify(_omit(change, "vars"))].join("::");
   };
 
   // 采用 Record 以便尽量保持原本的执行顺序
   let map: Record<string, SqlExecAction> = {};
   for (let change of changes) {
     // 防空
-    if (_.isEmpty(change.vars)) continue;
+    if (_isEmpty(change.vars)) continue;
     let seaKey = __gen_sea_key(change);
     // 再次防空
     if (!seaKey) continue;
@@ -494,9 +503,9 @@ export function compactSqlChanges(changes: SqlExecAction[]): SqlExecAction[] {
     }
 
     // 融合
-    ea.vars = _.concat([], ea.vars, change.vars);
+    ea.vars = _concat([], ea.vars, change.vars);
   }
 
   // 搞定
-  return _.values(map);
+  return _values(map);
 }

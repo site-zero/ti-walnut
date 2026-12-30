@@ -1,6 +1,11 @@
 import { SqlExecPreError, SqlResult } from "@site0/ti-walnut";
 import { MakeDiffOptions, TableRowID, Util, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _assign from "lodash/assign";
+import _isEmpty from "lodash/isEmpty";
+import _isFunction from "lodash/isFunction";
+import _isNull from "lodash/isNull";
+import _isUndefined from "lodash/isUndefined";
+import _omitBy from "lodash/omitBy";
 
 export type MakeMetaChangeOptions = MakeDiffOptions & {
   /**
@@ -95,7 +100,7 @@ export function useMakeMetaChange(options: MakeMetaChangeOptions) {
     let diff = Util.getRecordDiff(remote, local, {
       checkRemoveFromOrgin: true,
     });
-    if (_.isEmpty(diff)) {
+    if (_isEmpty(diff)) {
       return;
     }
 
@@ -117,7 +122,7 @@ export function useMakeMetaChange(options: MakeMetaChangeOptions) {
     // 指定固定更新数据
     if (options.updateMeta) {
       // 动态计算
-      if (_.isFunction(options.updateMeta)) {
+      if (_isFunction(options.updateMeta)) {
         let new_diff = options.updateMeta(local, remote, diff);
         // 直接替换为新的
         if (overrideForUpdate) {
@@ -126,20 +131,20 @@ export function useMakeMetaChange(options: MakeMetaChangeOptions) {
         }
         // 合并两个值
         else {
-          _.assign(diff, new_diff);
+          _assign(diff, new_diff);
         }
       }
       // 静态值
       else {
-        _.assign(diff, options.updateMeta);
+        _assign(diff, options.updateMeta);
       }
     }
 
     // 忽略未定义值
-    let delta: SqlResult = _.omitBy(diff, (v) => _.isUndefined(v));
+    let delta: SqlResult = _omitBy(diff, (v) => _isUndefined(v));
 
     // 没啥好更新的
-    if (_.isEmpty(delta)) {
+    if (_isEmpty(delta)) {
       return;
     }
 
@@ -151,13 +156,13 @@ export function useMakeMetaChange(options: MakeMetaChangeOptions) {
     // 默认值
     if (options.defaultMeta) {
       // 动态计算
-      if (_.isFunction(options.defaultMeta)) {
+      if (_isFunction(options.defaultMeta)) {
         let dftDiff = options.defaultMeta(local, remote);
-        _.assign(delta, dftDiff);
+        _assign(delta, dftDiff);
       }
       // 静态值
       else {
-        _.assign(delta, options.defaultMeta);
+        _assign(delta, options.defaultMeta);
       }
     }
 
@@ -198,7 +203,7 @@ export function useMakeMetaChange(options: MakeMetaChangeOptions) {
     // 插入的固定数据
     if (options.insertMeta) {
       // 动态计算
-      if (_.isFunction(options.insertMeta)) {
+      if (_isFunction(options.insertMeta)) {
         let new_meta2 = options.insertMeta(local);
         // 直接替换为新的
         if (overrideForInsert) {
@@ -207,32 +212,32 @@ export function useMakeMetaChange(options: MakeMetaChangeOptions) {
         }
         // 合并两个值
         else {
-          _.assign(newMeta, new_meta2);
+          _assign(newMeta, new_meta2);
         }
       }
       // 静态值
       else {
-        _.assign(newMeta, options.insertMeta);
+        _assign(newMeta, options.insertMeta);
       }
     }
 
     // 默认数据
     if (options.defaultMeta) {
       // 动态计算
-      if (_.isFunction(options.defaultMeta)) {
-        _.assign(newMeta, options.defaultMeta(local));
+      if (_isFunction(options.defaultMeta)) {
+        _assign(newMeta, options.defaultMeta(local));
       }
       // 静态值
       else {
-        _.assign(newMeta, options.defaultMeta);
+        _assign(newMeta, options.defaultMeta);
       }
     }
 
     // 忽略未定义值
-    newMeta = _.omitBy(newMeta, (v) => v === undefined);
+    newMeta = _omitBy(newMeta, (v) => v === undefined);
 
     // 没啥好插入的
-    if (_.isEmpty(newMeta)) {
+    if (_isEmpty(newMeta)) {
       return;
     }
 
@@ -253,8 +258,8 @@ export function dftGetErrMessageForInsertOrUpdate(
   meta: Vars
 ): string | "skip" | undefined {
   // 过滤掉所有 undefined 的值，以及 id 字段（如果存在）
-  let cleanMeta = _.omitBy(meta, (v, k) => _.isUndefined(v) || k === "id");
-  if (_.isEmpty(cleanMeta)) {
+  let cleanMeta = _omitBy(meta, (v, k) => _isUndefined(v) || k === "id");
+  if (_isEmpty(cleanMeta)) {
     return "skip";
   }
   return undefined;
@@ -267,7 +272,7 @@ export function patchMetaBy(
   patch?: PatchMeta | null
 ) {
   // 调用者明确阻止
-  if (_.isNull(patch)) {
+  if (_isNull(patch)) {
     return;
   }
   // 自定义 Patch

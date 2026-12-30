@@ -8,7 +8,7 @@ import {
   TipBoxProps,
 } from '@site0/tijs';
 import { FootTipMaker } from '../use-hub-foot-tips';
-import _ from 'lodash';
+import _isNumber from "lodash/isNumber";
 
 export const tip_maker_DT_UTC: FootTipMaker = (
   ctx,
@@ -21,7 +21,7 @@ export const tip_maker_DT_UTC: FootTipMaker = (
   }
   let d: Date;
   // 直接给的是绝对毫秒
-  if (_.isNumber(rawValue)) {
+  if (_isNumber(rawValue)) {
     d = new Date(rawValue);
   }
   // 传入的是一个 UTC 时间戳, 先转换为日期对象

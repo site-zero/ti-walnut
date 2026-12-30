@@ -9,7 +9,8 @@ import {
   openAppModal,
   Vars,
 } from "@site0/tijs";
-import _ from "lodash";
+import _clamp from "lodash/clamp";
+import _trim from "lodash/trim";
 
 type ChangePasswordOptions = {
   getMe: () => UserInfo | undefined;
@@ -130,7 +131,7 @@ export async function do_change_password(options: ChangePasswordOptions) {
     let cmdText = `passwd -old '${oldpasswd}' '${newpasswd}'`;
     let re = await Walnut.exec(cmdText);
     if (re && /^e./.test(re)) {
-      let msg = ["i18n:", _.trim(re)].join("");
+      let msg = ["i18n:", _trim(re)].join("");
       await Alert(msg, { type: "danger" });
       return;
     }
@@ -140,7 +141,7 @@ export async function do_change_password(options: ChangePasswordOptions) {
     let cmdText = `webx -cqn -ajax "${loginSitePath}" @passwd -oldpass "${oldpasswd}" -newpass "${newpasswd}"`;
     let re = await Walnut.exec(cmdText, { as: "json" });
     if (!re.ok) {
-      let msg = ["i18n:", _.trim(re.errCode)].join("");
+      let msg = ["i18n:", _trim(re.errCode)].join("");
       await Alert(msg, { type: "danger" });
       return;
     }
@@ -202,7 +203,7 @@ function passwd_result_is_ok(
   if (passwdStrength && passwdStrength > 0) {
     let pst = evalPasswdStrength(newpasswd);
     if (pst < passwdStrength) {
-      let expect_pst = _.clamp(passwdStrength, 1, 5);
+      let expect_pst = _clamp(passwdStrength, 1, 5);
       let expect_txt = I18n.get(`ti-input-password-lvl${expect_pst}`);
       let actual_txt = I18n.get(`ti-input-password-lvl${pst}`);
       let msg = `Password strength is not sufficient: expected ${expect_txt}, but got ${actual_txt}`;

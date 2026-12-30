@@ -1,5 +1,8 @@
 import { TableRowID, Vars } from "@site0/tijs";
-import _ from "lodash";
+import _isNil from "lodash/isNil";
+import _isObject from "lodash/isObject";
+import _isString from "lodash/isString";
+import _keys from "lodash/keys";
 
 export type QueryFilter = Vars;
 export type QuerySorter = Record<string, number>;
@@ -84,23 +87,23 @@ export type SqlExecFetchBack = {
 };
 
 export function isSqlExecFetchBack(input: any): input is SqlExecFetchBack {
-  for (let key of _.keys(input)) {
+  for (let key of _keys(input)) {
     let val = input[key];
     // 语句名称
     if ("by" == key) {
-      if (!_.isString(val)) {
+      if (!_isString(val)) {
         return false;
       }
     }
     // 上下文变量
     else if ("vars" == key) {
-      if (!_.isObject(val)) {
+      if (!_isObject(val)) {
         return false;
       }
     }
     // 可选值
     else if (/^(save)$/.test(key)) {
-      if (!_.isNil(val) && !_.isString(val)) {
+      if (!_isNil(val) && !_isString(val)) {
         return false;
       }
     }
@@ -178,17 +181,17 @@ export type SqlExecSetVar = {
 };
 
 export function isSqlExecSetVar(input: any): input is SqlExecSetVar {
-  for (let key of _.keys(input)) {
+  for (let key of _keys(input)) {
     if (/^(name|value)$/.test(key)) {
       let val = input[key];
-      if (!_.isString(val)) {
+      if (!_isString(val)) {
         return false;
       }
     }
     // 可选值
     else if (/^(savepipe|alias)$/.test(key)) {
       let val = input[key];
-      if (!_.isNil(val) && !_.isString(val)) {
+      if (!_isNil(val) && !_isString(val)) {
         return false;
       }
     }

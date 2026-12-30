@@ -35,7 +35,18 @@ import {
   Vars,
 } from "@site0/tijs";
 import JSON5 from "json5";
-import _ from "lodash";
+import _concat from "lodash/concat";
+import _defaults from "lodash/defaults";
+import _forEach from "lodash/forEach";
+import _forOwn from "lodash/forOwn";
+import _get from "lodash/get";
+import _isBoolean from "lodash/isBoolean";
+import _isEmpty from "lodash/isEmpty";
+import _isNil from "lodash/isNil";
+import _isUndefined from "lodash/isUndefined";
+import _omit from "lodash/omit";
+import _trim from "lodash/trim";
+import _uniq from "lodash/uniq";
 import { installWalnutI18n } from "../i18n";
 import { getTimezoneOffset } from "./support";
 import { installWalnutDicts } from "./wn-dict";
@@ -174,7 +185,7 @@ export class WalnutServer {
     let config = (await resp.json()) as ServerConfig;
 
     // 设置默认值
-    _.defaults(config, {
+    _defaults(config, {
       lang: "zh-cn",
     });
 
@@ -297,7 +308,7 @@ export class WalnutServer {
   }
 
   getConfig<T>(key: string, dft?: T): T {
-    let re = _.get(this._conf, key);
+    let re = _get(this._conf, key);
     return re ?? dft;
   }
 
@@ -309,8 +320,8 @@ export class WalnutServer {
 
   toSearchParams(params: Vars = {}) {
     const sp = new URLSearchParams();
-    _.forEach(params, (v, k) => {
-      if (_.isUndefined(v)) return;
+    _forEach(params, (v, k) => {
+      if (_isUndefined(v)) return;
       sp.append(k, v || "");
     });
     return sp;
@@ -352,7 +363,7 @@ export class WalnutServer {
       throw new Error("server.config.json: apiPrefix is required");
     }
     let url = Util.appendPath(apiPrefix, path);
-    if (!params || _.isEmpty(params)) {
+    if (!params || _isEmpty(params)) {
       return url;
     }
     let queryString = this.toQueryString(params);
@@ -634,7 +645,7 @@ export class WalnutServer {
     // 尝试缓存
     let cache: Map<string, any> | undefined = undefined;
     if (options.cache) {
-      cache = _.isBoolean(options.cache) ? this._cache : options.cache;
+      cache = _isBoolean(options.cache) ? this._cache : options.cache;
       let re = cache.get(objPath);
       if (re) {
         return re;
@@ -656,7 +667,7 @@ export class WalnutServer {
     // Walnut 的动态路径，只有登录才能读取
     if (this._ticket) {
       let urlPath = this.cookPath(objPath);
-      let re = await this.fetchText(urlPath, _.omit(options, "cache"));
+      let re = await this.fetchText(urlPath, _omit(options, "cache"));
       if (cache) {
         cache.set(objPath, re);
       }
@@ -682,7 +693,7 @@ export class WalnutServer {
     options: WnLoadOptions = {}
   ): Promise<string[]> {
     let re = [] as string[];
-    let paths = _.concat(objPath);
+    let paths = _concat(objPath);
     let loading: Promise<void>[] = [];
     let that = this;
     async function __load_path(path: string) {
@@ -718,12 +729,12 @@ export class WalnutServer {
     options: WnLoadOptions = {}
   ) {
     let paths = [] as string[];
-    for (let path of _.concat(objPath)) {
+    for (let path of _concat(objPath)) {
       if (path.startsWith("load://")) {
         paths.push(path);
       }
     }
-    if (_.isEmpty(paths)) {
+    if (_isEmpty(paths)) {
       return [];
     }
     return await this.loadContentAsList(paths, options);
@@ -744,13 +755,13 @@ export class WalnutServer {
     options: WnLoadOptions = {}
   ) {
     let paths = [] as string[];
-    for (let path of _.concat(objPath)) {
+    for (let path of _concat(objPath)) {
       if (path.startsWith("load://")) {
         continue;
       }
       paths.push(path);
     }
-    if (_.isEmpty(paths)) {
+    if (_isEmpty(paths)) {
       return [];
     }
     return await this.loadContentAsList(paths, options);
@@ -769,7 +780,7 @@ export class WalnutServer {
     let lang = this._conf.lang ?? "zh-cn";
     let paths = this._conf.i18n?.[lang] || this._conf.i18n?.["zh-cn"];
     // 防空
-    if (!paths || _.isEmpty(paths)) {
+    if (!paths || _isEmpty(paths)) {
       return;
     }
     // 收集结果
@@ -800,7 +811,7 @@ export class WalnutServer {
   async loadDicts(mode: LoadMode) {
     const paths = this._conf.dicts;
     // 防空
-    if (_.isEmpty(paths)) return;
+    if (_isEmpty(paths)) return;
     // 收集结果
     let results = [] as string[];
     if (mode == "public") {
@@ -876,7 +887,7 @@ export class WalnutServer {
     }
 
     let re = await this.loadContent(objPath, options);
-    if (_.isNil(re)) {
+    if (_isNil(re)) {
       return re ?? null;
     }
     try {
@@ -940,7 +951,7 @@ export class WalnutServer {
     // 尝试缓存
     let cache: Map<string, any> | undefined = undefined;
     if (options.cache) {
-      cache = _.isBoolean(options.cache) ? this._cache : options.cache;
+      cache = _isBoolean(options.cache) ? this._cache : options.cache;
       let re = cache.get(urlPath);
       if (re) {
         return re;
@@ -968,7 +979,7 @@ export class WalnutServer {
     // 尝试缓存
     let cache: Map<string, any> | undefined = undefined;
     if (options.cache) {
-      cache = _.isBoolean(options.cache) ? this._cache : options.cache;
+      cache = _isBoolean(options.cache) ? this._cache : options.cache;
       let text = cache.get(urlPath);
       if (text) {
         return JSON5.parse(text);
@@ -1066,7 +1077,7 @@ export class WalnutServer {
       return;
     }
     // 逐个注册
-    _.forEach(json, (fld, key) => {
+    _forEach(json, (fld, key) => {
       _ofs.addFieldIfNoExists(key, fld);
     });
   }
@@ -1081,7 +1092,7 @@ export class WalnutServer {
       return;
     }
     // 逐个注册
-    _.forEach(json, (col, key) => {
+    _forEach(json, (col, key) => {
       _cols.addColumnIfNoExists(key, col);
     });
   }
@@ -1139,7 +1150,7 @@ export class WalnutServer {
         appNames.push(...as.apps);
       }
     }
-    let apps = _.uniq(appNames);
+    let apps = _uniq(appNames);
     let re = [] as WnApplication[];
     for (let appName of apps) {
       let app = this._applications.get(appName);
@@ -1216,17 +1227,17 @@ export class WalnutServer {
 
   async serverLocalToday(fmt = "yyyy-MM-dd"): Promise<string> {
     let re = await this.exec(`datex @fmt '${fmt}'`);
-    return _.trim(re as string);
+    return _trim(re as string);
   }
 
   async serverLocalNow(fmt = "yyyy-MM-dd HH:mm:ss"): Promise<string> {
     let re = await this.exec(`datex @fmt '${fmt}'`);
-    return _.trim(re as string);
+    return _trim(re as string);
   }
 
   async serverUTCToday(fmt = "yyyy-MM-dd", timezone = "UTC"): Promise<string> {
     let re = await this.exec(`datex @fmt '${fmt}' @timezone ${timezone}`);
-    return _.trim(re as string);
+    return _trim(re as string);
   }
 
   async serverUTCNow(
@@ -1234,7 +1245,7 @@ export class WalnutServer {
     timezone = "UTC"
   ): Promise<string> {
     let re = await this.exec(`datex @fmt '${fmt}' @timezone ${timezone}`);
-    return _.trim(re as string);
+    return _trim(re as string);
   }
 
   /**
@@ -1468,7 +1479,7 @@ export class WalnutServer {
         if (200 == $req.status && reo && reo.ok) {
           let obj = reo.data;
           // 需要额外更新文件的元数据
-          if (addMeta && !_.isEmpty(addMeta) && obj && obj.id) {
+          if (addMeta && !_isEmpty(addMeta) && obj && obj.id) {
             wn.exec(`o 'id:${obj.id}' @update @json -cqn`, {
               as: "json",
               input: JSON.stringify(addMeta),
@@ -1513,7 +1524,7 @@ export class WalnutServer {
       $req.open("POST", url, true);
 
       // Set headers
-      _.forOwn(init.headers, (val, key) => {
+      _forOwn(init.headers, (val, key) => {
         $req.setRequestHeader(key, val);
       });
 
