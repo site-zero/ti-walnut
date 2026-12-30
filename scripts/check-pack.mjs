@@ -403,6 +403,10 @@ function assertPackageExports(pkg, P, unpackedDir) {
     "dist/ti-walnut.umd.js",
     "dist/ti-walnut.umd.cjs",
     "dist/style.css",
+    "dist/runtime/index.es.js",
+    "dist/meta/index.es.js",
+    "types/runtime/index.d.ts",
+    "types/meta/index.d.ts",
   ];
   for (const rel of required) {
     assert.ok(P.has(rel), `缺少必需文件: ${rel}`);
@@ -412,6 +416,8 @@ function assertPackageExports(pkg, P, unpackedDir) {
 
   const styleCss = fs.readFileSync(path.join(unpackedDir, "dist/style.css"), "utf8");
   assert.ok(styleCss.includes(".wn-obj-table"), "dist/style.css 缺少 .wn-obj-table 组件样式");
+  const metaJsText = fs.readFileSync(path.join(unpackedDir, "dist/meta/index.es.js"), "utf8");
+  assert.ok(!metaJsText.includes(".vue"), "dist/meta/index.es.js 不应引用任何 .vue 组件模块");
   const umdJs = fs.readFileSync(path.join(unpackedDir, "dist/ti-walnut.umd.js"));
   const umdCjs = fs.readFileSync(path.join(unpackedDir, "dist/ti-walnut.umd.cjs"));
   assert.ok(Buffer.compare(umdJs, umdCjs) === 0, "ti-walnut.umd.cjs 与 ti-walnut.umd.js 字节不一致");
