@@ -15,6 +15,9 @@ status: done
 | `index.d.ts`、`src/index.ts` | [参考手册](README.md)、[源码布局](101.dev/01-source-layout.md)、[快速上手](00.start-here/01-getting-started.md) |
 | `src/core/index.ts`、`src/core/wn.ts` | [Core 分区](20.core/README.md)、[架构分层](10.concepts/01-architecture.md)、[Walnut 字典适配](20.core/30-wn-dict.md)（`wn.ts` 再导出 `installWalnutDicts`） |
 | `src/lib/index.ts` | [组件注册](10.concepts/02-component-registration.md)、[快速上手](00.start-here/01-getting-started.md) |
+| `src/lib/wn-lazy-proxy-alias.ts` | [组件注册](10.concepts/02-component-registration.md) |
+| `src/runtime/index.ts`、`src/runtime/load-mode.ts` | [组件注册](10.concepts/02-component-registration.md)、[快速上手](00.start-here/01-getting-started.md#按需两波加载可选-runtime-与-meta)、[源码布局](101.dev/01-source-layout.md) |
+| `src/meta/index.ts` | [组件注册](10.concepts/02-component-registration.md)、[源码布局](101.dev/01-source-layout.md) |
 | `src/lib/_features/index.ts` | [Features 分区](40.features/README.md) |
 | `src/lib/_store/index.ts` | [Stores 分区](50.stores/README.md) |
 | `src/i18n/index.ts` | [快速上手](00.start-here/01-getting-started.md) |

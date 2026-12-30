@@ -34,6 +34,11 @@ status: done
 
 `src/lib/index.ts` 已通过 `tiPutComponents(_com_set_*)` 注册六个分类组件集（`action`、`edit`、`input`、`shelf`、`tile`、`view`），加入对应分组默认 `TiComSet` 即进入默认注册，通常不需要为新组件重复调用 `tiPutComponents`。不要把兼容别名对象当成新组件分组。
 
+**同步登记 `./runtime` 分组（必须）**：`scripts/sync-wn-groups.mjs` 校验 `src/runtime/load-mode.ts` 的 `WN_GROUP_MEMBERS` 必须互斥、无遗漏地覆盖「六个默认 `TiComSet` 全部键 + 固定别名 `WnLazzyProxy`」。因此新增一个默认注册键后：
+
+1. 在 `src/runtime/load-mode.ts` 选择最合适的 `WnGroup`（如浏览主链路归 `wn-browser`、表格列表归 `wn-table`），把新注册键字符串加入该组的成员数组；若是全新领域确需新 `WnGroup`，同时更新 `WN_GROUPS` 与 `wn_mode_map.full`（`full` 必须覆盖全部 `WN_GROUPS`）。
+2. 执行 `node scripts/sync-wn-groups.mjs` 重新生成 `src/runtime/groups/<group>.ts` 与 `src/meta/com-metas.ts`（若新建分组目录文件，还需在 `src/runtime/group-loaders.ts` 的 `GROUP_LOADERS` 和 `vite.runtime.config.ts` 的 `build.lib.entry` 中补同名静态字面量 loader 与入口，`Record<WnGroup, ...>` 类型会检查 loader 键完整）。生成后 `node scripts/sync-wn-groups.mjs --check` 必须通过（已串入 `npm run build` 前置门禁）。
+
 ## 5. 补充文档
 
 1. 在 `doc/reference/30.components/<分类>/` 按源码目录习惯新建 kebab-case 组件篇（如 `action/wn-obj-crumb.md`），先标 `status: draft`，按 `doc/skill/write-ti-walnut-doc.skill.md` 的草稿最小契约模板写清 Props/默认值、事件转发、插槽、comType/全局注册名与最小示例；`keywords` 给 5–12 个（API 名 + 任务同义词）。

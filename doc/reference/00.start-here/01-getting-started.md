@@ -88,9 +88,50 @@ Walnut.init({
    - **触发边界**：默认 `wall`/`preview` 首屏不一定立即报错；切到 `meta` 详情或 `table` gallery 时才编译 `obj.*` 定义，未初始化会抛 `Fail to found field` / `Fail to found column`（TiJS 字段/列注册表的 `getField`/`getColumn` 在键未注册时抛错）。这两个函数由 `@site0/tijs` 根导出，两库都不在 import 时自动调用。
    - **单例与次数**：默认字段集合与默认列集合是模块级单例，`setField`/`setColumn` 对已存在键先 `console.warn` 再覆盖，所以只在引导时调用一次即可；业务自定义覆盖放在标准初始化之后。标准字段/列标题含 `i18n:wn-obj-*` 文案，因此语言包（先 `installTiCoreI18n` 再 `installWalnutI18n`）必须放在两个 `init_ti_std_*` 之前。
 4. **`Walnut.init` 的网络边界（为什么离线 smoke 不能带它）**：`Walnut.init`（`src/core/wn-server.ts:216-227`）调用 `_setup_config`（`:240-264`），末尾 `await this.loadLoginSetup()`（`:260`）会执行 `fetch(this.getUrl("/a/login_mode"))` 与 `resp.json()`（`:276-278`），这段网络/解析过程**没有 try/catch**。服务不可达导致 fetch 拒绝时，`Walnut.init` 的 Promise 会 reject，`.then(() => app.mount(...))` **不会执行**。若服务可达但返回 JSON `ok: false`，源码 `:281-283` 只打 `console.error` 并 return，Promise 仍 resolve。因此上面的 `main.ts` 面向服务可达的联网应用；纯本地无后端验证请用下一节的离线专用 `main.ts`。另外 `Walnut.init({ lang })` 内部 `_setup_config`（`:243-247`）也会再次安装语言包，提前显式调用是为了让标准字段标题与组件语言在挂载前就绪。
-5. **ESM 静态 import 与组件注册的先后**：静态 `import ... from "@site0/ti-walnut"` 在模块求值阶段就执行了 `src/lib/index.ts:10-27` 的 `tiPutComponents`（默认组件先进入 TiJS 注册表 Map），早于 `main.ts` 函数体；随后的 `installTiComponents(app)` 才把组件安装为 Vue 全局组件，`updateInstalledComponentsLangs` 放在它之后。
+5. **ESM 静态 import 与组件注册的先后**：静态 `import ... from "@site0/ti-walnut"` 在模块求值阶段就执行了 `src/lib/index.ts` 的 `tiPutComponents`（默认组件先进入 TiJS 注册表 Map），早于 `main.ts` 函数体；随后的 `installTiComponents(app)` 才把组件安装为 Vue 全局组件，`updateInstalledComponentsLangs` 放在它之后。
 
 `Walnut.init` 会保存服务配置，安装语言与字典等公共资源。如果应用由服务端页面输出 `<body server-config="..." server-base="...">` 等属性，也可以先调用 `Walnut.loadSettingFromDocument(document, version, title)`，再调用 `Walnut.prepare()` 读取远程配置。
+
+## 按需两波加载（可选 `./runtime` 与 `./meta`）
+
+上一节的包根接入保持完全兼容：导入包根即预填全部 Walnut 组件，默认模式等价于全量加载。若希望首屏只加载当前模式对应的 Walnut 分组、其余分组在 JSON `comType` 实际渲染时再异步拉取，可改用纯增量子路径 `@site0/ti-walnut/runtime` 与 `@site0/ti-walnut/meta`（二者都不要求改老用户的包根代码，但**建议不要在同一应用里既用包根预填又用 `./runtime` 重建异步壳**）。
+
+`main.ts` 按需示例（样式顺序与包根接入一致，标准字段/列初始化见下方边界说明）：
+
+```ts
+import { createApp, defineComponent, h } from "vue";
+import { tiInitComponents, tiGetComponent } from "@site0/tijs/runtime";
+import { wnInitComponents } from "@site0/ti-walnut/runtime";
+import "@site0/tijs/style.css";
+import "@site0/ti-walnut/style.css";
+
+const App = defineComponent({
+  setup() {
+    return () => {
+      const com = tiGetComponent("WnObjCrumb");
+      return com ? h(com.com as any, { data: [] }) : h("div");
+    };
+  },
+});
+
+async function boot() {
+  const app = createApp(App);
+  await tiInitComponents(app, { mode: "site", lang: "zh_cn" });
+  await wnInitComponents(app, { mode: "site", lang: "zh_cn" });
+  app.mount("#app");
+}
+
+boot();
+```
+
+契约与边界（均已通过非 watch Vitest 与真实分包构建 DOM smoke 核对）：
+
+- **两波语义**：`wnInitComponents` 先为 `wn_mode_map[mode]` 以外的分组在 TiJS 共享注册表中写入 `defineAsyncComponent` 壳，再并发 `wnLoadGroup` 拉取首屏分组并把真实 SFC 与原始 `Info.install` 写回注册表；挂载后首次渲染某个非首屏 `comType` 时会自动触发整组下载。`wnLoadGroup(group)` 有 Promise 缓存，返回 `Record<注册键, 真实组件>`。
+- **安装范围**：传入 `app` 时，`wnInitComponents` 只执行 29 个 Walnut 键各自的 `install`（含 `WnLazzyProxy` 别名注册到 `'WnLazzyProxy'` 全局名），不遍历安装 TiJS 的 76 个键；不传 `app` 时只更新共享注册表。
+- **分组与模式**：`WnGroup` 有 `wn-base`、`wn-upload`、`wn-table`、`wn-browser`、`wn-preview`、`wn-hub`、`wn-tools` 7 组，与 TiJS `ComGroup` 互不混用；`wn_mode_map` 内置 `full`（默认，全 7 组）、`admin`（首屏 `wn-base, wn-upload, wn-table, wn-browser, wn-hub`）、`site`（首屏仅 `wn-base`）。自定义模式用 `wnRegisterMode(name, groups)` 注册。
+- **i18n**：`wnInitComponents` 内部按 legacy 顺序安装核心语言包与 Walnut 语言包并合并组件 `Info.i18n`；懒加载分组首次下载完成后也会补合并一次当前语言的组件文案。
+- **纯元数据 `./meta`**：`WN_GROUPS`、`WN_GROUP_MEMBERS`、`WN_GROUP_OF_COM_TYPE`、`wn_mode_map`、`WN_COM_METAS`、`wnGetComMeta(comType)` 可安全用于构建期/配置期物料清单，产物不 import 任何 `.vue`。
+- **TiJS 配套入口**：`@site0/ti-walnut/runtime` 产物静态只依赖 `vue` 与 `@site0/tijs/runtime`；组 chunk 中来自 TiJS 的工具、hooks、弹窗与内建子组件从 `@site0/tijs/kit` 引入（构建有零根桶静态引用断言）。若业务再从 `@site0/tijs` 根桶导入 `init_ti_std_fields` 等根桶独有函数，TiJS 包根仍会进入消费端闭包；本地可用 `scripts/bench-walnut.mjs` 实测对比。
 
 ## ServerConfig 最小配置
 
