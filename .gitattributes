@@ -1,0 +1,3 @@
+# Generated group/meta files must stay LF so sync-wn-groups --check is stable on Windows.
+src/runtime/groups/*.ts text eol=lf
+src/meta/com-metas.ts text eol=lf

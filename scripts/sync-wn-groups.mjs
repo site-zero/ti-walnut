@@ -27,6 +27,10 @@ function toPosix(p) {
   return p.split(path.sep).join("/");
 }
 
+function normalizeEol(text) {
+  return text.replace(/\r\n?/g, "\n");
+}
+
 function relImport(fromFile, targetAbsFile) {
   let r = toPosix(path.relative(path.dirname(fromFile), targetAbsFile));
   r = r.replace(/\.(ts|tsx)$/, "");
@@ -296,14 +300,16 @@ const { outputs } = buildAll();
 let drift = 0;
 for (const [file, content] of outputs) {
   const existing = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  const isDifferent =
+    existing === null || normalizeEol(existing) !== normalizeEol(content);
   if (checkOnly) {
-    if (existing !== content) {
+    if (isDifferent) {
       console.error(`[sync-wn-groups] 漂移: ${toPosix(path.relative(repoRoot, file))}`);
       drift++;
     }
   } else {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    if (existing !== content) fs.writeFileSync(file, content, "utf8");
+    if (isDifferent) fs.writeFileSync(file, content, "utf8");
     console.log(`[sync-wn-groups] 已写入 ${toPosix(path.relative(repoRoot, file))}`);
   }
 }
