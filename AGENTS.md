@@ -27,6 +27,8 @@
 
 ## 本地依赖定位
 
+宿主链接本库源码联调：宿主 `vite.config.ts` 的 `plugins` 加 `tiWalnutSourcePlugin()`（`@site0/ti-walnut/vite-plugin.mjs`），有 `src/` 自动走源码、无 `src/` 自动走 `dist`，勿在宿主手写 alias（见 `101.dev/01-source-layout.md`）。
+
 依赖看 `LOCAL_REF.md` 或同级 `../tijs`，均无则**停下问调用者**。
 
 ## 契约

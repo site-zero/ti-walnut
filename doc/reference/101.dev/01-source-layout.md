@@ -43,14 +43,16 @@ ti-walnut/
 ├─ typedoc.json               # TypeDoc API 入口配置
 ├─ vite.config.ts             # 包根库构建配置（entry 为 src/index.ts）
 ├─ vite.runtime.config.ts     # ./runtime 多入口 ES 构建（dist/runtime/）
-└─ vite.meta.config.ts        # ./meta 纯元数据 ES 构建（dist/meta/）
+├─ vite.meta.config.ts        # ./meta 纯元数据 ES 构建（dist/meta/）
+├─ vite-plugin.mjs            # tiWalnutSourcePlugin：宿主链接本仓库时的源码联调插件（随包发布）
+└─ vite-plugin.d.mts          # 上述插件的自包含类型声明（不引用外部 vite 类型，避免跨副本冲突）
 ```
 
 ## 包入口
 
 仓库内保留两个纯导出桶：`index.d.ts` 是本地源码契约桶（与根 `index.d.ts` 保持一致，供本地契约与兼容基线检查读取），`src/index.ts` 是 Vite lib 构建与声明生成的入口；两者都只依次 `export *` 自 `_types`、`core`、`i18n`、`lib`，不新增或删除任何命名导出。`src/lib/index.ts` 在模块求值时通过 `tiPutComponents` 把库内组件注册到 TiJS 组件表，因此静态导入库即具有组件注册副作用。
 
-发布包通过 `files` 只发布 `types`、`dist`、`assets`（历史 `assets` 目录当前不存在时 npm 自动忽略），根物理 `index.d.ts` 不进包；包说明符 `@site0/ti-walnut/index.d.ts` 由 `exports["./index.d.ts"]` 映射到 `./types/index.d.ts`，深类型子路径由 `./types/*.d.ts` 与 `./types/*` 双通配覆盖。绕过 `exports` 直接读物理文件 `node_modules/@site0/ti-walnut/index.d.ts` 的方式在发布包中不可用（外部只读扫描 0 处此类用法）。`types/` 下声明（含 `types/index.d.ts` 与各分类 `index.d.ts`）由 `tsconfig.build.json` 生成，顶层 `types` 字段与 `exports["."].types` 都指向 `./types/index.d.ts`。
+发布包通过 `files` 只发布 `types`、`dist`、`assets`（历史 `assets` 目录当前不存在时 npm 自动忽略）以及根目录联调插件 `vite-plugin.mjs` / `vite-plugin.d.mts`，根物理 `index.d.ts` 不进包；包说明符 `@site0/ti-walnut/index.d.ts` 由 `exports["./index.d.ts"]` 映射到 `./types/index.d.ts`，深类型子路径由 `./types/*.d.ts` 与 `./types/*` 双通配覆盖。绕过 `exports` 直接读物理文件 `node_modules/@site0/ti-walnut/index.d.ts` 的方式在发布包中不可用（外部只读扫描 0 处此类用法）。`types/` 下声明（含 `types/index.d.ts` 与各分类 `index.d.ts`）由 `tsconfig.build.json` 生成，顶层 `types` 字段与 `exports["."].types` 都指向 `./types/index.d.ts`。
 
 运行时与样式产物对应关系：
 
@@ -58,7 +60,8 @@ ti-walnut/
 - `package.json` 的 `module` 保持 `./dist/ti-walnut.js`，该文件是由 `finalize-dist.mjs` 生成的 `export * from "./ti-walnut.es.js";` 转发壳（与根 ESM 同一模块实例）；`exports` 中的 `./dist/ti-walnut.js` 与 `./dist/ti-walnut.es.js` 显式键的 `import`/`default` 也指向 `./dist/ti-walnut.es.js` 并带 `types`。
 - `main` 与 `exports["."].require` 均为 `./dist/ti-walnut.umd.cjs`（由 `ti-walnut.umd.js` 字节级复制，CJS `require()` 走它）；物理 `dist/ti-walnut.umd.js` 保留，其他 `dist/` 文件由 `./dist/*` 通配放行。
 - 样式经 `"./style.css": "./dist/style.css"` 导出（`./dist/style.css` 也可经 `./dist/*` 访问），`package.json` 本身可由 `./package.json` 导出。`vue` 与 `@site0/tijs`（含 `@site0/tijs/` 子路径）在 Rollup 中 `external`，避免把 TiJS 注册表与字段/列单例内联成第二份实例。
-- **按需子路径**：`exports["./runtime"]` 指向 `dist/runtime/index.es.js`（声明 `types/runtime/index.d.ts`），`exports["./meta"]` 指向 `dist/meta/index.es.js`（声明 `types/meta/index.d.ts`）。包根因 `WnObjPreview` 异步 `import("highlight.js")` 也会拆出 `dist/index-*.js` 共享/异步 chunk，全部位于 `dist/` 内并由 `./dist/*` 覆盖；`dist/ti-walnut.js` 转发壳保持不变。
+- **按需子路径**：`exports["./runtime"]` 指向 `dist/runtime/index.es.js`（声明 `types/runtime/index.d.ts`），`exports["./meta"]` 指向 `dist/meta/index.es.js`（声明 `types/meta/index.d.ts`）。
+- **宿主源码联调插件**：`@site0/ti-walnut/vite-plugin.mjs` 导出 `tiWalnutSourcePlugin(options?)`（`options.mode` 为 `'auto' | 'source' | 'dist'`，默认 `'auto'`，也可用环境变量 `TI_WALNUT_SOURCE` 覆盖）。在宿主 `vite.config.ts` 的 `plugins` 中加入 `tiWalnutSourcePlugin()` 后：若链接的包目录含 `src/index.ts`（`yarn link` 工程），dev 与 build 都自动走 `src/` 源码（映射根入口、`meta`、`runtime` 子入口，`dedupe` 含 `vue` 与 `vue-router`，`fs.allow` 同时保留宿主 root 并放行本仓库目录），改源码无需先 build 本库；若为普通 npm 安装（包内无 `src/`），插件自动 no-op 走 `dist`。与 `tijsSourcePlugin()` 一起使用时两者子路径互不重叠，共用同一份 `vue` 与 `@site0/tijs` 实例。包根因 `WnObjPreview` 异步 `import("highlight.js")` 也会拆出 `dist/index-*.js` 共享/异步 chunk，全部位于 `dist/` 内并由 `./dist/*` 覆盖；`dist/ti-walnut.js` 转发壳保持不变。
 
 ### 三次 Vite 构建的顺序与约束
 
