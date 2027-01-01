@@ -1,5 +1,5 @@
 import { WnObj, WnObjContentFinger } from "@site0/ti-walnut";
-import { appendPath, Iconable, IconInput, Icons, Tmpl, Vars } from "@site0/tijs";
+import { appendPath, Iconable, IconInput, IconObj, Icons, Tmpl, Vars } from "@site0/tijs";
 import _forEach from "lodash/forEach";
 import _isArray from "lodash/isArray";
 import _isNil from "lodash/isNil";
@@ -42,10 +42,10 @@ export function safeObjForCmdArg(input: any) {
  *
  * @param obj WnObj 对象
  * @param dft 默认图标
- * @returns 图标信息
+ * @returns 归一化后的具体图标对象（IconObj）
  */
-export function getWnObjIcon(obj?: WnObj, dft?: IconInput): IconInput {
-  let _icon: string | Iconable | undefined;
+export function getWnObjIcon(obj?: WnObj, dft?: IconInput): IconObj {
+  let _icon: Iconable | undefined;
   if (obj) {
     _icon = {
       tp: obj.tp,
@@ -54,7 +54,7 @@ export function getWnObjIcon(obj?: WnObj, dft?: IconInput): IconInput {
       icon: obj.icon,
     };
   }
-  return Icons.getIcon(_icon, dft);
+  return Icons.toIconObj(_icon, dft);
 }
 
 /**

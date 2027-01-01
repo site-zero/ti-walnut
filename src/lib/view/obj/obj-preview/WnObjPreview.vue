@@ -31,7 +31,9 @@
   //-----------------------------------------------------
   const ObjMeta = computed(() => props.value ?? {});
   //-----------------------------------------------------
-  const ObjIcon = computed(() => Icons.getIcon(ObjMeta.value, "far-file"));
+  const ObjIcon = computed(() =>
+    Icons.toIconObj(ObjMeta.value, "@file")
+  );
   //-----------------------------------------------------
   const ObjText = computed(() => {
     let { title, nm, id } = ObjMeta.value;

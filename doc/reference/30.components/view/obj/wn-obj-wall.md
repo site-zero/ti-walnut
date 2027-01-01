@@ -57,7 +57,7 @@ status: draft
 - **有 `item.thumb` 且 `item.id`**：用带票内容 URL `Walnut.getUrlForObjContent(item.id, { withTicket: true, download: "auto" })` 作为缩略图 `src`（缩略图需要有效对象 `id` 与登录票据）。样式叠加分两条独立规则：
   1. **外层 wrapper 样式**：默认 `padding`（`toAspectGap(props.previewImageWrapperPadding ?? "m")`）只在 `!preview.style?.padding` 时写入，随后无条件执行 `_.assign(preview.style, props.previewImageWrapperStyle)`——所以 **`previewImageWrapperStyle` 会覆盖 `preview.style` 中的同名样式字段**（两者同时传时 `previewImageWrapperStyle` 优先）。
   2. **图片元素 `imgStyle` 样式**：默认圆角（`props.previewImageRadius ?? "m"`）与 `objectFit`（`props.previewImageObjFit ?? "cover"`）只在 `!preview.imgStyle`（调用方未传 `preview.imgStyle`）时才生成并与 `previewImageEleStyle` 合并；若调用方传了 `preview.imgStyle`，则直接沿用其 `imgStyle`，不再叠加默认圆角/`objectFit` 或 `previewImageEleStyle`。
-- **无 `thumb` 或无 `id` 时回退字体图标**：取 `getWnObjIcon(item)` 经 `Icons.toIconObj` 转为图标对象，`fontSize` 取 `toAspectIconSize(props.previewFontSize ?? "m")` 并叠加 `previewFontStyle`。
+- **无 `thumb` 或无 `id` 时回退图标**：取 `getWnObjIcon(item)` 经 `Icons.toIconObj` 转为具体 `IconObj` 写入 `preview.src`（由 `TiImage` 兼容渲染字体/emoji/内联 SVG/图片四类图标），`style.fontSize` 取 `toAspectIconSize(props.previewFontSize ?? "m")` 并叠加 `previewFontStyle`。
 - **注意 `thumbFontSize` 名不副实**：`withDefaults` 中虽有 `thumbFontSize: "m"`，但 `getWallItem` 并未读取它；控制无缩略图时图标回退字号的真实 Prop 是 **`previewFontSize`**（默认回退 `"m"`）。
 
 ### 回调

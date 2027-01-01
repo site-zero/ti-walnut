@@ -47,7 +47,7 @@ status: draft
 返回 13 个键（`:433-447`）：
 
 - **计算状态**：`ValueType`（`'obj' | 'id' | 'idPath' | 'path'`）、`isUploading`（`!!_file.value`）、`isInvalid`（`!!_fail_message.value`）、`hasValue`（`!!props.value`）、`Preview`、`Text`、`Progress`、`FailMessage`。
-  - `Preview` 优先级：`_file.value`（`{ src: File, objectFit: "cover" }`）→ 图片 MIME（`/^image\/(.+)$/`）且 `_base64_data` 非空（`data:image/...;base64,...`）→ 对象图标 `getWnObjIcon` → `{}`（`:101-123`）。
+  - `Preview` 优先级：`_file.value`（`{ src: File, objectFit: "cover" }`）→ 图片 MIME（`/^image\/(.+)$/`）且 `_base64_data` 非空（`data:image/...;base64,...`）→ 对象图标 `{ src: getWnObjIcon(obj) }`（`src` 为归一化 `IconObj`，由 TiImage 按类型渲染）→ `{}`（`:101-123`）。
   - `Text` 优先级：`_file.value.name` → `_obj.title || _obj.nm` → `I18n.text(props.placeholder || "i18n:wn-obj-upload-bar-placeholder")`（`:134-144`）。注意 `WnObjUploadTile` 模板配置会把自己的文本强制设成 `""`，不使用该 `Text` 结果。
   - `Progress` 与 `FailMessage` 分别只读暴露 `_progress` 与 `_fail_message`。
 - **动作方法**：`loadObj`、`doUpload`、`abortUpload`、`doRemoveFile`、`doChooseFile`。它们的 Promise 默认 resolved/reject 模式见下面矩阵。

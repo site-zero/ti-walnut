@@ -45,7 +45,10 @@ vi.mock("@site0/tijs", async () => {
       Clipboard: { readImageFile: vi.fn(async () => null) },
     },
     I18n: { text: (k: string) => k, textf: (k: string) => k },
-    Icons: { parseIcon: (x: unknown) => x, getIcon: () => "far-file" },
+    Icons: {
+      toIconObj: (x: unknown) =>
+        typeof x === "string" ? { type: "font", value: x } : x,
+    },
     Util: {
       jsonClone: <T,>(v: T): T => _.cloneDeep(v),
       filterRecordNilValue: (o: any) => o,

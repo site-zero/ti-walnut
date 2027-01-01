@@ -12,7 +12,8 @@ export function useWnSliderEditorGUIList(
     getId: (item) => item.id,
     getText: (item) => [item.index + 1, item.title].join(' - '),
     getValue: (item) => item.oid,
-    getIcon: (item) => Icons.getIcon({ mime: item.mime }),
+    getIcon: (item) =>
+      Icons.toIconObj({ type: 'file', value: { mime: item.mime } }),
     size: 'b',
     autoI18n: false,
     borderStyle: 'dashed',

@@ -51,8 +51,11 @@ vi.mock("@site0/tijs", async () => {
     Alert: h.alertMock,
     I18n: { text: (key: string) => key, textf: (key: string) => key },
     Icons: {
-      parseIcon: (input: unknown) => `icon:${String(input)}`,
-      getIcon: () => "far-file",
+      toIconObj: () => ({
+        type: "image",
+        value: "icon:far-file",
+        link: true,
+      }),
     },
     Util: {
       jsonClone: <T,>(v: T): T => _.cloneDeep(v),
@@ -166,7 +169,11 @@ describe("useWnObjUploader W02-F20 上传与选择动作-结果-状态-事件矩
     expect(api.Progress.value).toBe(0.4);
     expect(api.FailMessage.value).toBeUndefined();
     expect(api.isInvalid.value).toBe(false);
-    expect(api.Preview.value.src).toBe("icon:far-file");
+    const previewIcon = api.Preview.value.src as
+      | { type?: string; value?: string; link?: boolean }
+      | undefined;
+    expect(previewIcon?.type).toBe("image");
+    expect(previewIcon?.value).toBe("icon:far-file");
     expect(callerProgress).not.toHaveBeenCalled();
     const passedOpts = h.uploadFileMock.mock.calls[0][1] as WnUploadFileOptions;
     expect(passedOpts.signal).toBeDefined();
