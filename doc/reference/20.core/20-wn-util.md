@@ -14,7 +14,7 @@ status: done
 
 - **`safeCmdArg(arg)`**：移除单引号、双引号和分号。
 - **`safeObjForCmdArg(input)`**：所有 falsy 输入（`undefined`、`null`、`false`、`0`、`-0`、`NaN`、`""`）**原样返回原值与类型**；数组与普通对象逐元素/逐键递归生成新对象（内部 falsy 叶子同样原样保留）；其余 truthy 值先转成字符串，再移除单引号、双引号和分号（如 `true` → `"true"`）。
-- **`getWnObjIcon(obj, dft?)`**：从 `tp/mime/race/icon` 生成 TiJS 图标输入。
+- **`getWnObjIcon(obj, dft?)`**：从 `tp/mime/race/icon` 经 `Icons.toIconObj` 解析为具体 TiJS `IconObj`（`type` 为 `font/image/emoji/svg` 之一，主值在 `value`），未命中时回退 `dft`。
 - **`genWnPath(base, subPath?)`**：保留 `id:`、`~/`、`/` 和 `~` 形式，其他相对路径拼到 `base`。
 - **`normalizeFullPath(ph, vars, applyEnv = true)`**：按 `vars.HOME` 展开 `~`、按 `vars.PWD` 补全相对路径，默认使用 TiJS `Tmpl.exec` 展开模板变量，并保留输入的目录尾斜杠。
 - **`getObjContentFinger(obj)`**：提取 `id/len/sha1/mime/tp`。

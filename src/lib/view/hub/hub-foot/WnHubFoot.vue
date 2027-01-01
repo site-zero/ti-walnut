@@ -63,7 +63,7 @@
             {
               value: "=G.currentObj.tp",
               icon: (ctx) => {
-                return Icons.getIcon(ctx.G.currentObj || {});
+                return Icons.toIconObj(ctx.G.currentObj || {});
               },
               tip: "OBJ-TSMS",
             },

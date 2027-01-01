@@ -125,7 +125,7 @@ export function useWnObjUploader(
       }
 
       let iconInput = getWnObjIcon(obj);
-      let icon = Icons.parseIcon(iconInput);
+      let icon = Icons.toIconObj(iconInput);
       return { src: icon };
     }
 

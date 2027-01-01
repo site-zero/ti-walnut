@@ -86,8 +86,7 @@ vi.mock("@site0/tijs", async () => {
     },
     appendPath: (...ps: string[]) => ps.filter(Boolean).join("/"),
     Icons: {
-      parseIcon: (x: unknown) => x,
-      getIcon: () => "far-file",
+      toIconObj: (x: unknown) => x,
     },
     Tmpl: { exec: (s: string) => s },
     toGender: (g: any) => g,

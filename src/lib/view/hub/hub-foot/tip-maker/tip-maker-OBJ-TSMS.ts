@@ -12,9 +12,8 @@ export const tip_maker_OBJ_TSMS: FootTipMaker = (
   }
   let obj = ctx.G.currentObj ?? {};
   let { mime, tp, sha1, len } = obj;
-  let objIcon = Icons.getIcon(obj);
-  let objIconObj = Icons.toIconObj(objIcon);
-  let objIconHtml = Icons.fontIconHtml(objIconObj);
+  let objIconObj = Icons.toIconObj(obj);
+  let objIconHtml = Icons.iconHtml(objIconObj);
 
   // 准备获取字段名的函数
   const TT = (key: string) => I18n.get('wn-hub-foot-obj-' + key);
